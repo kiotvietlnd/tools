@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotlight It — Chú thích & Spotlight Ảnh Local</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e8eaed;
+      color: #1f2937;
+      overflow: hidden;
+    }
+    .canvas-bg {
+      background-color: #d8dce2;
+      background-image:
+        linear-gradient(45deg, #cfd4dc 25%, transparent 25%),
+        linear-gradient(-45deg, #cfd4dc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cfd4dc 75%),
+        linear-gradient(-45deg, transparent 75%, #cfd4dc 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #b8bec7; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9aa2ae; }
+
+    input[type="range"].snagit-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #cbd5e1;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].snagit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1a73e8;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .switch-track {
+      width: 34px;
+      height: 18px;
+      background: #cbd5e1;
+      border-radius: 9999px;
+      position: relative;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .switch-track.active {
+      background: #1a73e8;
+    }
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .switch-track.active .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 56px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #374151;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tool-btn:hover {
+      background: #e5e9f0;
+      color: #111827;
+    }
+    .tool-btn.active {
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-color: #93c5fd;
+      font-weight: 700;
+    }
+
+    @keyframes spotlight-orange-pulse {
+      0%, 100% {
+        box-shadow: 0 3px 10px rgba(249, 115, 22, 0.4), 0 0 0 0 rgba(249, 115, 22, 0.5);
+      }
+      50% {
+        box-shadow: 0 3px 12px rgba(249, 115, 22, 0.5), 0 0 0 6px rgba(249, 115, 22, 0);
+      }
+    }
+
+    /* 1 màu cam phẳng, không gradient */
+    .spotlight-hero-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background-color: #f97316;
+      border: 1.5px solid #fed7aa;
+      animation: spotlight-orange-pulse 2.4s ease-in-out infinite;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .spotlight-hero-btn:hover {
+      background-color: #ea580c;
+      transform: translateY(-1px);
+    }
+    .spotlight-hero-btn.active {
+      background-color: #ea580c;
+      outline: 2.5px solid #fbbf24;
+      outline-offset: 1px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spotlight-hero-btn { animation: none; }
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .nav-pill-btn.active-view {
+      background: #ffffff;
+      color: #0f3d7a;
+      border-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG (NAVBAR) -->
+  <header class="h-[44px] shrink-0 bg-gradient-to-r from-[#0f3d7a] via-[#1558b0] to-[#1a73e8] text-white flex items-center justify-between px-3 shadow-sm z-30 border-b border-[#0c2f5e]">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="btnToggleLibrary" onclick="toggleLibraryDrawer()" class="nav-pill-btn active-view" title="Ẩn hoặc hiện Kho ảnh lưu trữ">
+        <i class="fa-solid fa-photo-film text-xs"></i>
+        <span>Kho ảnh</span>
+      </button>
+
+      <div class="h-4 w-[1px] bg-white/25 mx-0.5"></div>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-6 h-6 rounded-md bg-[#f97316] text-white flex items-center justify-center font-extrabold text-xs shadow-xs shrink-0 border border-orange-200/60">
+          <i class="fa-solid fa-sun"></i>
+        </span>
+        <span class="font-extrabold text-[13px] tracking-tight text-white truncate">Spotlight It</span>
+        <span id="folderBadge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] bg-black/25 text-blue-100 px-2.5 py-0.5 rounded-full truncate max-w-[230px] border border-white/15">
+          <i class="fa-solid fa-hard-drive text-[10px] text-amber-300"></i>
+          <span id="folderBadgeText">Chưa chọn thư mục lưu trữ</span>
+        </span>
+      </div>
+    </div>
+
+    <div id="navActionGroup" class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openTour()" class="nav-pill-btn bg-amber-400/20 hover:bg-amber-400/30 border-amber-300/60 text-amber-100" title="Xem hướng dẫn sử dụng từng phần">
+        <i class="fa-solid fa-circle-question text-xs text-amber-300"></i>
+        <span>Hướng dẫn</span>
+      </button>
+
+      <div class="h-4 w-[1px] bg-white/25 mx-0.5 hidden sm:block"></div>
+
+      <button onclick="selectStorageFolder()" class="nav-pill-btn" title="Chọn thư mục gốc trên ổ cứng để lưu và tra cứu ảnh">
+        <i class="fa-solid fa-folder-open text-xs text-amber-300"></i>
+        <span class="hidden lg:inline">Thư mục ổ cứng</span>
+      </button>
+
+      <button onclick="saveCurrentImage()" class="nav-pill-btn bg-emerald-500/90 hover:bg-emerald-500 border-emerald-300/50 text-white" title="Lưu ảnh và lớp chỉnh sửa vào thư mục ổ cứng (Ctrl+S)">
+        <i class="fa-solid fa-floppy-disk text-xs"></i>
+        <span>Lưu (Ctrl+S)</span>
+      </button>
+
+      <button onclick="copyImageToClipboard()" class="nav-pill-btn" title="Sao chép ảnh thành phẩm vào bộ nhớ tạm (Ctrl+C)">
+        <i class="fa-regular fa-copy text-xs"></i>
+        <span class="hidden md:inline">Sao chép</span>
+      </button>
+
+      <button onclick="exportPngFile()" class="nav-pill-btn" title="Tải ảnh PNG về máy">
+        <i class="fa-solid fa-download text-xs"></i>
+        <span class="hidden md:inline">Tải PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- THANH CÔNG CỤ VẼ & SPOTLIGHT -->
+  <div id="toolStrip" class="h-[56px] shrink-0 bg-[#f1f3f4] border-b border-[#dadce0] px-3 flex items-center justify-between gap-2 overflow-x-auto z-20">
+    <div id="spotlightHeroCluster" class="flex items-center gap-2 shrink-0">
+      <button id="tool-spotlight" onclick="setActiveTool('spotlight')" class="spotlight-hero-btn active" title="Khoanh vùng Spotlight làm nổi bật nội dung (Phím S)">
+        <i class="fa-solid fa-bullseye text-sm text-amber-200"></i>
+        <span>Spotlight</span>
+        <span class="text-[10px] font-bold bg-black/25 px-1.5 py-0.5 rounded">S</span>
+      </button>
+    </div>
+
+    <div class="h-7 w-[1px] bg-[#dadce0] shrink-0"></div>
+
+    <div id="annotationToolsCluster" class="flex items-center gap-1 shrink-0">
+      <button id="tool-select" onclick="setActiveTool('select')" class="tool-btn" title="Chọn, kéo di chuyển hoặc kéo góc đổi kích thước (Phím V)">
+        <i class="fa-solid fa-arrow-pointer text-sm"></i>
+        <span>Chọn & Sửa</span>
+      </button>
+      <button id="tool-arrow" onclick="setActiveTool('arrow')" class="tool-btn" title="Vẽ mũi tên chỉ điểm (Phím A)">
+        <i class="fa-solid fa-arrow-right text-sm"></i>
+        <span>Mũi tên</span>
+      </button>
+      <button id="tool-text" onclick="setActiveTool('text')" class="tool-btn" title="Thêm chữ ghi chú lên ảnh (Phím T)">
+        <i class="fa-solid fa-font text-sm"></i>
+        <span>Ghi chú</span>
+      </button>
+      <button id="tool-callout" onclick="setActiveTool('callout')" class="tool-btn" title="Vẽ khung lời giải thích có mũi nhọn (Phím C)">
+        <i class="fa-regular fa-comment-dots text-sm"></i>
+        <span>Khung lời</span>
+      </button>
+      <button id="tool-box" onclick="setActiveTool('box')" class="tool-btn" title="Vẽ khung viền nhấn mạnh (Phím R)">
+        <i class="fa-regular fa-square text-sm"></i>
+        <span>Khung viền</span>
+      </button>
+      <button id="tool-step" onclick="setActiveTool('step')" class="tool-btn" title="Đánh số bước thứ tự 1, 2, 3... (Phím N)">
+        <i class="fa-solid fa-list-ol text-sm"></i>
+        <span>Đánh số</span>
+      </button>
+      <button id="tool-blur" onclick="setActiveTool('blur')" class="tool-btn" title="Che mờ thông tin nhạy cảm (Mặc định chế độ Blur - Phím M)">
+        <i class="fa-solid fa-eye-slash text-sm"></i>
+        <span>Che mờ</span>
+      </button>
+    </div>
+
+    <div class="h-7 w-[1px] bg-[#dadce0] shrink-0"></div>
+
+    <div class="flex items-center gap-1 shrink-0">
+      <button onclick="undoAction()" class="tool-btn" title="Hoàn tác thao tác trước (Ctrl+Z)">
+        <i class="fa-solid fa-rotate-left text-sm"></i>
+        <span>Hoàn tác</span>
+      </button>
+      <button onclick="deleteSelectedObject()" class="tool-btn text-rose-700 hover:bg-rose-50" title="Xóa đối tượng đang chọn (Phím Delete)">
+        <i class="fa-regular fa-trash-can text-sm"></i>
+        <span>Xóa lớp</span>
+      </button>
+      <label class="tool-btn cursor-pointer" title="Mở tệp ảnh từ máy tính">
+        <i class="fa-regular fa-folder-open text-sm"></i>
+        <span>Mở ảnh</span>
+        <input type="file" id="filePicker" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
+      </label>
+    </div>
+  </div>
+
+  <!-- KHÔNG GIAN LÀM VIỆC CHÍNH -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- CỘT TRÁI: KHO ẢNH LƯU TRỮ (LỌC NĂM / THÁNG / NGÀY & ALBUM) -->
+    <aside id="libraryDrawer" class="w-[316px] shrink-0 bg-[#f8f9fa] border-r border-[#dadce0] flex flex-col min-h-0">
+      <div class="p-2.5 border-b border-[#dadce0] bg-white space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Kho ảnh lưu trữ</span>
+          <span id="photoCounterBadge" class="text-[11px] font-semibold bg-blue-50 text-[#1a73e8] px-2 py-0.5 rounded-full">0 ảnh</span>
+        </div>
+
+        <!-- Bộ lọc thời gian: Theo Ngày / Theo Tháng / Theo Năm / Tất cả -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+          <button id="mode-day" onclick="setTimeFilterMode('day')" class="time-mode-btn py-1 rounded-md bg-white text-[#1a73e8] shadow-2xs cursor-pointer">Ngày</button>
+          <button id="mode-month" onclick="setTimeFilterMode('month')" class="time-mode-btn py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">Tháng</button>
+          <button id="mode-year" onclick="setTimeFilterMode('year')" class="time-mode-btn py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">Năm</button>
+          <button id="mode-all" onclick="setTimeFilterMode('all')" class="time-mode-btn py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">Tất cả</button>
+        </div>
+
+        <!-- Ô chọn giá trị thời gian tương ứng -->
+        <div id="timeFilterControlRow" class="flex items-center gap-1.5">
+          <input type="date" id="filterDayInput" onchange="refreshLibraryList()" class="flex-1 text-xs bg-[#f8f9fa] border border-[#dadce0] rounded-md px-2 py-1 text-slate-800 focus:outline-none focus:border-[#1a73e8]" />
+          <input type="month" id="filterMonthInput" onchange="refreshLibraryList()" class="hidden flex-1 text-xs bg-[#f8f9fa] border border-[#dadce0] rounded-md px-2 py-1 text-slate-800 focus:outline-none focus:border-[#1a73e8]" />
+          <select id="filterYearSelect" onchange="refreshLibraryList()" class="hidden flex-1 text-xs bg-[#f8f9fa] border border-[#dadce0] rounded-md px-2 py-1 text-slate-800 focus:outline-none focus:border-[#1a73e8]"></select>
+          <button onclick="resetTimeToCurrent()" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-[#dadce0] cursor-pointer shrink-0">
+            Hiện tại
+          </button>
+        </div>
+
+        <!-- Lọc theo Album, Tạo Album mới & Đổi tên Album -->
+        <div class="flex items-center gap-1">
+          <select id="albumFilterSelect" onchange="refreshLibraryList()" class="flex-1 min-w-0 text-xs bg-[#f8f9fa] border border-[#dadce0] rounded-md px-2 py-1 text-slate-800 focus:outline-none focus:border-[#1a73e8]">
+            <option value="">Tất cả Album</option>
+          </select>
+          <button onclick="createNewAlbumPrompt()" class="text-[11px] font-semibold px-2 py-1 rounded-md bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 cursor-pointer shrink-0" title="Tạo Album mới">
+            <i class="fa-solid fa-folder-plus"></i> Tạo
+          </button>
+          <button onclick="renameSelectedAlbumPrompt()" class="text-[11px] font-semibold px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-[#dadce0] cursor-pointer shrink-0" title="Đổi tên Album đang chọn hoặc album của ảnh">
+            <i class="fa-solid fa-pen"></i> Đổi tên
+          </button>
+        </div>
+
+        <!-- Thiết lập nhanh Album mặc định cho mỗi ảnh mới (không bắt buộc) -->
+        <div class="p-1.5 rounded-lg bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-1.5 text-[11px]">
+          <span class="text-amber-900 font-semibold shrink-0" title="Tùy chọn: ảnh mới sẽ tự gắn vào Album này nếu chọn">
+            <i class="fa-solid fa-bookmark text-[#f97316] mr-1"></i>Album mặc định:
+          </span>
+          <select id="defaultAlbumSelect" onchange="onDefaultAlbumChange()" class="flex-1 min-w-0 text-[11px] bg-white border border-amber-300 rounded px-1.5 py-0.5 text-slate-800 focus:outline-none">
+            <option value="">Không gắn album</option>
+          </select>
+        </div>
+
+        <!-- Tìm kiếm từ khóa -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-[11px] text-slate-400 absolute left-2.5 top-2"></i>
+          <input type="text" id="searchInput" oninput="refreshLibraryList()" placeholder="Tìm theo tên, album, thời gian chụp..." class="w-full text-xs bg-[#f8f9fa] border border-[#dadce0] rounded-md pl-7 pr-2.5 py-1.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1a73e8]" />
+        </div>
+
+        <!-- Thanh chọn nhiều ảnh & gắn vào Album -->
+        <div class="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
+          <div class="flex items-center gap-2">
+            <button onclick="toggleSelectAllVisible()" class="text-[#1a73e8] hover:underline font-semibold cursor-pointer">
+              Chọn tất cả
+            </button>
+            <span id="selectedMultiCount" class="text-slate-400">0 đã chọn</span>
+          </div>
+          <button onclick="reindexVault(false)" class="text-slate-600 hover:text-[#1a73e8] font-medium cursor-pointer" title="Quét lại toàn bộ thư mục ổ cứng để cập nhật danh sách">
+            <i class="fa-solid fa-arrows-rotate text-[10px]"></i> Đồng bộ
+          </button>
+        </div>
+
+        <!-- Thanh hành động hàng loạt khi có ảnh được tích chọn -->
+        <div id="bulkAlbumBar" class="hidden p-2 rounded-lg bg-blue-50 border border-blue-200 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-[#1a73e8]">
+            <span id="bulkBarLabel">Đã chọn 0 ảnh</span>
+            <button onclick="clearMultiSelection()" class="text-slate-500 hover:text-slate-800 font-normal cursor-pointer">Bỏ chọn</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="bulkTargetAlbumSelect" class="flex-1 text-xs bg-white border border-blue-300 rounded px-2 py-1 text-slate-800"></select>
+            <button onclick="assignSelectedPhotosToAlbum()" class="px-2.5 py-1 rounded bg-[#1a73e8] hover:bg-[#1558b0] text-white text-xs font-semibold cursor-pointer shrink-0">
+              Gắn Album
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách ảnh -->
+      <div id="vaultItemsContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+        <div class="text-center text-xs text-slate-500 py-8 px-3 leading-relaxed">
+          Nhấn <b>Thư mục ổ cứng</b> trên thanh trên để chọn nơi lưu và quản lý ảnh theo Năm / Tháng / Ngày và Album.
+        </div>
+      </div>
+
+      <div class="px-3 py-2 bg-white border-t border-[#dadce0] text-[11px] text-slate-500 flex items-center justify-between">
+        <span id="indexedTotalLabel">Tổng kho: 0 ảnh</span>
+        <span id="structureHint" class="text-[10px] text-slate-400">Năm/Tháng/Ngày</span>
+      </div>
+    </aside>
+
+    <!-- KHU VỰC GIỮA: KHUNG CHỈNH SỬA ẢNH -->
+    <main id="editorCenterArea" class="flex-1 flex flex-col min-w-0 min-h-0 canvas-bg relative">
+      <div id="canvasViewport" class="flex-1 overflow-auto flex items-center justify-center p-4 relative">
+        <!-- Trạng thái trống khi chưa dán/mở ảnh -->
+        <div id="emptyCanvasState" class="max-w-md w-full bg-white/95 backdrop-blur-xs border border-[#dadce0] rounded-2xl p-6 text-center shadow-sm space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#f97316] flex items-center justify-center text-xl mx-auto border border-orange-200">
+            <i class="fa-solid fa-paste"></i>
+          </div>
+          <h2 class="text-sm font-bold text-slate-800">Sẵn sàng nhận ảnh chụp màn hình</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Nhấn <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px] font-semibold">Ctrl + V</kbd> để dán ảnh từ bộ nhớ tạm, bấm <b>Mở ảnh</b> trên thanh công cụ, hoặc chọn một ảnh cũ trong <b>Kho ảnh</b> để sửa lại vùng Spotlight.
+          </p>
+          <div class="pt-1 flex items-center justify-center gap-2">
+            <label class="px-3.5 py-1.5 rounded-lg bg-[#1a73e8] hover:bg-[#1558b0] text-white text-xs font-semibold cursor-pointer shadow-2xs">
+              <i class="fa-regular fa-folder-open mr-1"></i> Chọn ảnh từ máy
+              <input type="file" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
+            </label>
+            <button onclick="selectStorageFolder()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 cursor-pointer">
+              Chọn thư mục ổ cứng
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas chỉnh sửa -->
+        <canvas id="mainCanvas" class="hidden shadow-lg bg-white rounded-xs cursor-crosshair shrink-0"></canvas>
+
+        <!-- Ô nhập text trực tiếp trên ảnh -->
+        <div id="inlineTextBoxWrapper" class="hidden fixed z-40">
+          <textarea id="inlineTextInput" rows="2" placeholder="Gõ nội dung..." class="bg-white/95 border-2 border-[#1a73e8] rounded-md px-2 py-1 shadow-lg outline-none resize font-bold min-w-[160px]"></textarea>
+          <div class="flex items-center gap-1 mt-1 bg-slate-900/90 text-white px-2 py-1 rounded text-[10px]">
+            <span>Ctrl+Enter để xong • Esc để hủy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh thông tin: Sửa tên ảnh, Album, Thời gian chụp & Đổi tên Album -->
+      <div class="h-10 shrink-0 bg-[#f8f9fa] border-t border-[#dadce0] px-3 flex items-center gap-2 text-xs overflow-x-auto">
+        <span class="text-slate-500 font-medium shrink-0">Tên ảnh:</span>
+        <input type="text" id="imageTitleInput" placeholder="Ví dụ: bao-cao-doanh-thu" class="w-36 bg-white border border-[#dadce0] rounded px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-[#1a73e8]" />
+
+        <span class="text-slate-500 font-medium shrink-0 ml-1">Album:</span>
+        <select id="currentImageAlbumSelect" class="w-32 bg-white border border-[#dadce0] rounded px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-[#1a73e8]">
+          <option value="">Không gắn album</option>
+        </select>
+
+        <button onclick="renameSelectedAlbumPrompt()" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-[#dadce0] text-[11px] font-semibold cursor-pointer shrink-0" title="Đổi tên Album">
+          <i class="fa-solid fa-pen mr-1"></i>Đổi tên Album
+        </button>
+
+        <span class="text-slate-500 font-medium shrink-0 ml-1">Thời gian chụp:</span>
+        <span id="captureTimeDisplay" class="px-2 py-0.5 rounded bg-white border border-[#dadce0] text-[11px] font-mono text-slate-700 shrink-0">Chưa có ảnh</span>
+
+        <span class="text-slate-500 font-medium shrink-0 ml-1">Ghi chú:</span>
+        <input type="text" id="imageNotesInput" placeholder="Từ khóa tìm kiếm..." class="flex-1 min-w-[110px] bg-white border border-[#dadce0] rounded px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-[#1a73e8]" />
+      </div>
+    </main>
+
+    <!-- CỘT PHẢI: THÔNG SỐ SPOTLIGHT & ĐỐI TƯỢNG -->
+    <aside id="propertiesPanel" class="w-[276px] shrink-0 bg-[#f8f9fa] border-l border-[#dadce0] flex flex-col min-h-0 overflow-y-auto">
+      <div class="p-3 border-b border-[#dadce0] bg-white space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders text-[#f97316]"></i>
+            <span>Spotlight & Phóng đại</span>
+          </h2>
+          <button onclick="resetSpotlightDefaults()" class="text-[11px] text-[#1a73e8] hover:underline font-medium cursor-pointer">
+            Mặc định
+          </button>
+        </div>
+
+        <!-- Phóng đại -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Phóng đại</span>
+          <input type="range" id="spotZoomRange" min="100" max="200" step="1" value="100" oninput="onSpotlightPropChange()" class="snagit-slider" />
+          <span id="spotZoomVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">100%</span>
+        </div>
+
+        <!-- Làm tối -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Làm tối</span>
+          <input type="range" id="spotDimRange" min="0" max="95" step="1" value="15" oninput="onSpotlightPropChange()" class="snagit-slider" />
+          <span id="spotDimVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">15%</span>
+        </div>
+
+        <!-- Làm mờ -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Làm mờ</span>
+          <input type="range" id="spotBlurRange" min="0" max="30" step="1" value="1" oninput="onSpotlightPropChange()" class="snagit-slider" />
+          <span id="spotBlurVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">1%</span>
+        </div>
+
+        <!-- Bo góc nhẹ mặc định -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Bo góc</span>
+          <input type="range" id="spotRadiusRange" min="0" max="40" step="1" value="8" oninput="onSpotlightPropChange()" class="snagit-slider" />
+          <span id="spotRadiusVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">8px</span>
+        </div>
+
+        <!-- Đổ bóng -->
+        <div class="flex items-center justify-between text-xs pt-0.5">
+          <span class="text-slate-600">Đổ bóng</span>
+          <div class="flex items-center gap-2">
+            <span id="spotShadowLabel" class="text-[11px] font-semibold text-slate-500">Tắt</span>
+            <div id="spotShadowSwitch" onclick="toggleShadowSwitch()" class="switch-track">
+              <div class="switch-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tự co khung ảnh -->
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-600">Tự co khung ảnh</span>
+          <div class="flex items-center gap-2">
+            <span id="spotFitLabel" class="text-[11px] font-semibold text-[#1a73e8]">Bật</span>
+            <div id="spotFitSwitch" onclick="toggleFitSwitch()" class="switch-track active">
+              <div class="switch-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vị trí -->
+        <div class="pt-1 border-t border-slate-100 space-y-2">
+          <div class="text-[11px] font-bold text-slate-700">Vị trí</div>
+          <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+            <span class="text-slate-600">Ngang</span>
+            <input type="range" id="spotHorizRange" min="-50" max="50" step="1" value="0" oninput="onSpotlightPropChange()" class="snagit-slider" />
+            <span id="spotHorizVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">0%</span>
+          </div>
+          <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+            <span class="text-slate-600">Dọc</span>
+            <input type="range" id="spotVertRange" min="-50" max="50" step="1" value="0" oninput="onSpotlightPropChange()" class="snagit-slider" />
+            <span id="spotVertVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">0%</span>
+          </div>
+        </div>
+
+        <!-- Tùy chọn nâng cao: Bật viền Spotlight (Mặc định Tắt) -->
+        <div class="pt-1.5 border-t border-slate-100 space-y-2">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tùy chọn nâng cao</div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600">Viền khung Spotlight</span>
+            <div class="flex items-center gap-2">
+              <span id="spotBorderLabel" class="text-[11px] font-semibold text-slate-500">Tắt</span>
+              <div id="spotBorderSwitch" onclick="toggleSpotlightBorderSwitch()" class="switch-track">
+                <div class="switch-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thuộc tính chú thích, cỡ chữ & che mờ nhạy cảm -->
+      <div class="p-3 space-y-3">
+        <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-palette text-[#1a73e8]"></i>
+          <span>Chú thích, Chữ & Che mờ</span>
+        </h3>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] text-slate-600">Màu chữ / Nét / Khung</div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setAnnotationColor('#ef4444')" class="w-5 h-5 rounded-full bg-red-500 border border-black/20 cursor-pointer" title="Đỏ"></button>
+            <button onclick="setAnnotationColor('#f97316')" class="w-5 h-5 rounded-full bg-[#f97316] border border-black/20 cursor-pointer" title="Cam"></button>
+            <button onclick="setAnnotationColor('#1a73e8')" class="w-5 h-5 rounded-full bg-blue-600 border border-black/20 cursor-pointer" title="Xanh dương"></button>
+            <button onclick="setAnnotationColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-500 border border-black/20 cursor-pointer" title="Xanh lá"></button>
+            <button onclick="setAnnotationColor('#111827')" class="w-5 h-5 rounded-full bg-gray-900 border border-black/20 cursor-pointer" title="Đen"></button>
+            <button onclick="setAnnotationColor('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-slate-400 cursor-pointer" title="Trắng"></button>
+            <input type="color" id="customColorPicker" value="#ef4444" onchange="setAnnotationColor(this.value)" class="w-6 h-6 p-0 border-0 bg-transparent cursor-pointer" title="Chọn màu tùy ý" />
+          </div>
+        </div>
+
+        <!-- Cỡ chữ -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Cỡ chữ</span>
+          <input type="range" id="fontSizeRange" min="12" max="64" step="1" value="22" oninput="onAnnotationPropChange()" class="snagit-slider" />
+          <span id="fontSizeVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">22px</span>
+        </div>
+
+        <!-- Độ dày nét -->
+        <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+          <span class="text-slate-600">Độ dày nét</span>
+          <input type="range" id="strokeWidthRange" min="1" max="10" step="1" value="3" oninput="onAnnotationPropChange()" class="snagit-slider" />
+          <span id="strokeWidthVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">3px</span>
+        </div>
+
+        <!-- Che mờ thông tin nhạy cảm (Mặc định chế độ Blur) -->
+        <div class="p-2.5 rounded-lg bg-white border border-[#dadce0] space-y-2">
+          <div class="text-[11px] font-bold text-slate-700 flex items-center justify-between">
+            <span>Che mờ nhạy cảm</span>
+            <select id="privacyModeSelect" onchange="onAnnotationPropChange()" class="text-[11px] bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 text-slate-700">
+              <option value="blur" selected>Làm nhòe Blur</option>
+              <option value="mosaic">Ô vuông Mosaic</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-[68px_1fr_44px] items-center gap-2 text-xs">
+            <span class="text-slate-600">Mức che</span>
+            <input type="range" id="privacyStrengthRange" min="4" max="32" step="1" value="14" oninput="onAnnotationPropChange()" class="snagit-slider" />
+            <span id="privacyStrengthVal" class="text-right font-mono text-[11px] bg-slate-100 border border-slate-200 rounded px-1 py-0.5 text-slate-700">14</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- THÔNG BÁO NỔI -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-[120]"></div>
+
+  <script>
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = document.getElementById('canvasViewport');
+
+    let rootDirHandle = null;
+    let db = null;
+
+    let baseImage = null;
+    let currentEditBaseName = null;
+    let currentEditDateStr = null;
+    let currentCaptureTime = null; // 'HH:mm:ss'
+
+    let activeTool = 'spotlight';
+    let currentColor = '#ef4444';
+    let currentFontSize = 22;
+    let strokeWidth = 3;
+    let privacyMode = 'blur';
+    let privacyStrength = 14;
+
+    const DEFAULT_SPOTLIGHT = {
+      zoom: 100,
+      dim: 15,
+      blur: 1,
+      radius: 8,
+      shadow: false,
+      fit: true,
+      horiz: 0,
+      vert: 0,
+      borderEnabled: false
+    };
+    let spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
+
+    let objects = [];
+    let selectedId = null;
+    let historyStack = [];
+
+    // Quản lý bộ lọc thời gian & Album (mặc định chỉ có Demo Album)
+    let timeFilterMode = 'day'; // 'day' | 'month' | 'year' | 'all'
+    let albums = ['Demo Album'];
+    let defaultAlbum = '';
+    let allIndexedItems = [];
+    let currentVisibleItems = [];
+    let selectedMultiIds = new Set();
+
+    // Trạng thái thao tác chuột
+    let isDrawing = false;
+    let isDragging = false;
+    let activeHandle = null;
+    let startX = 0, startY = 0;
+    let dragOffsetX = 0, dragOffsetY = 0;
+    let origRect = null;
+
+    let pendingTextPoint = null;
+    let editingTextObjId = null;
+
+    // =========================================================================
+    // ZOOM TO FIT CHO ẢNH LỚN
+    // =========================================================================
+    function applyViewportFitScale() {
+      if (!baseImage || !canvas.width || !canvas.height) return;
+      const autoFit = spotlightDefaults.fit !== false;
+      if (!autoFit) {
+        canvas.style.width = `${canvas.width}px`;
+        canvas.style.height = `${canvas.height}px`;
+        return;
+      }
+      const pad = 32;
+      const availW = Math.max(200, viewport.clientWidth - pad);
+      const availH = Math.max(150, viewport.clientHeight - pad);
+      const scale = Math.min(1, availW / canvas.width, availH / canvas.height);
+      const displayW = Math.max(120, Math.round(canvas.width * scale));
+      const displayH = Math.max(80, Math.round(canvas.height * scale));
+      canvas.style.width = `${displayW}px`;
+      canvas.style.height = `${displayH}px`;
+    }
+
+    window.addEventListener('resize', () => {
+      applyViewportFitScale();
+      positionTourStep();
+    });
+
+    // =========================================================================
+    // INDEXEDDB & FILE SYSTEM ACCESS API (LƯU TRỮ LOCAL & ALBUM)
+    // =========================================================================
+    function initDatabase() {
+      return new Promise((resolve) => {
+        const req = indexedDB.open('SpotlightItVaultDB', 3);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('settings')) {
+            database.createObjectStore('settings');
+          }
+          if (!database.objectStoreNames.contains('indexItems')) {
+            const store = database.createObjectStore('indexItems', { keyPath: 'id' });
+            store.createIndex('dateStr', 'dateStr', { unique: false });
+          }
+        };
+        req.onsuccess = async (e) => {
+          db = e.target.result;
+          await restoreSettings();
+          await loadAllIndexedRecords();
+          renderAlbumSelects();
+          refreshLibraryList();
+          resolve();
+        };
+      });
+    }
+
+    async function restoreSettings() {
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction('settings', 'readonly');
+        const store = tx.objectStore('settings');
+        const r1 = store.get('rootDirHandle');
+        const r2 = store.get('albumsList');
+        const r3 = store.get('defaultAlbum');
+        tx.oncomplete = () => {
+          if (r1.result) {
+            rootDirHandle = r1.result;
+            document.getElementById('folderBadge').classList.remove('hidden');
+            document.getElementById('folderBadgeText').textContent = `Thư mục: ${rootDirHandle.name} (Bấm để cấp quyền)`;
+          }
+          if (Array.isArray(r2.result) && r2.result.length > 0) {
+            albums = r2.result;
+          } else {
+            albums = ['Demo Album'];
+          }
+          if (typeof r3.result === 'string') {
+            defaultAlbum = r3.result;
+          }
+          resolve();
+        };
+      });
+    }
+
+    function saveAlbumsState() {
+      if (!db) return;
+      const tx = db.transaction('settings', 'readwrite');
+      const store = tx.objectStore('settings');
+      store.put(albums, 'albumsList');
+      store.put(defaultAlbum, 'defaultAlbum');
+    }
+
+    async function selectStorageFolder() {
+      try {
+        if (!window.showDirectoryPicker) {
+          showToast('Vui lòng mở bằng Google Chrome hoặc Microsoft Edge để dùng lưu thư mục ổ cứng.');
+          return;
+        }
+        if (rootDirHandle) {
+          const perm = await rootDirHandle.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            await onFolderReady();
+            return;
+          }
+        }
+        rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const tx = db.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(rootDirHandle, 'rootDirHandle');
+        await onFolderReady();
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast('Không thể kết nối thư mục: ' + err.message);
+        }
+      }
+    }
+
+    async function onFolderReady() {
+      document.getElementById('folderBadge').classList.remove('hidden');
+      document.getElementById('folderBadgeText').textContent = rootDirHandle.name;
+      showToast(`Đã kết nối thư mục "${rootDirHandle.name}"`);
+      await reindexVault(true);
+    }
+
+    // =========================================================================
+    // BỘ LỌC THỜI GIAN (NGÀY / THÁNG / NĂM / TẤT CẢ) & QUẢN LÝ ALBUM
+    // =========================================================================
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeString() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function updateCaptureTimeBadge(dateStr, timeStr) {
+      const el = document.getElementById('captureTimeDisplay');
+      if (!dateStr && !timeStr) {
+        el.textContent = 'Chưa có ảnh';
+        return;
+      }
+      el.textContent = `${dateStr || ''} ${timeStr || ''}`.trim();
+    }
+
+    function initTimeFilterControls() {
+      const today = getTodayString();
+      const [y, m] = today.split('-');
+      document.getElementById('filterDayInput').value = today;
+      document.getElementById('filterMonthInput').value = `${y}-${m}`;
+
+      const yearSel = document.getElementById('filterYearSelect');
+      const curYear = parseInt(y, 10);
+      yearSel.innerHTML = '';
+      for (let yr = curYear + 1; yr >= curYear - 5; yr--) {
+        const opt = document.createElement('option');
+        opt.value = String(yr);
+        opt.textContent = `Năm ${yr}`;
+        if (yr === curYear) opt.selected = true;
+        yearSel.appendChild(opt);
+      }
+    }
+
+    function setTimeFilterMode(mode) {
+      timeFilterMode = mode;
+      document.querySelectorAll('.time-mode-btn').forEach((btn) => {
+        btn.className = 'time-mode-btn py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`mode-${mode}`);
+      if (activeBtn) {
+        activeBtn.className = 'time-mode-btn py-1 rounded-md bg-white text-[#1a73e8] shadow-2xs cursor-pointer';
+      }
+
+      document.getElementById('filterDayInput').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('filterMonthInput').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('filterYearSelect').classList.toggle('hidden', mode !== 'year');
+      document.getElementById('timeFilterControlRow').classList.toggle('hidden', mode === 'all');
+
+      refreshLibraryList();
+    }
+
+    function resetTimeToCurrent() {
+      initTimeFilterControls();
+      refreshLibraryList();
+    }
+
+    function renderAlbumSelects() {
+      const filterSel = document.getElementById('albumFilterSelect');
+      const defaultSel = document.getElementById('defaultAlbumSelect');
+      const currentImgSel = document.getElementById('currentImageAlbumSelect');
+      const bulkSel = document.getElementById('bulkTargetAlbumSelect');
+
+      const prevFilter = filterSel.value;
+      const prevCurrentImg = currentImgSel.value;
+
+      filterSel.innerHTML = `<option value="">Tất cả Album</option><option value="__none__">Không gắn album</option>`;
+      defaultSel.innerHTML = `<option value="">Không gắn album</option>`;
+      currentImgSel.innerHTML = `<option value="">Không gắn album</option>`;
+      bulkSel.innerHTML = `<option value="">Gỡ khỏi album</option>`;
+
+      albums.forEach((alb) => {
+        filterSel.add(new Option(alb, alb));
+        defaultSel.add(new Option(alb, alb));
+        currentImgSel.add(new Option(alb, alb));
+        bulkSel.add(new Option(alb, alb));
+      });
+
+      if ([...filterSel.options].some((o) => o.value === prevFilter)) filterSel.value = prevFilter;
+      defaultSel.value = albums.includes(defaultAlbum) ? defaultAlbum : '';
+      currentImgSel.value = albums.includes(prevCurrentImg) ? prevCurrentImg : (albums.includes(defaultAlbum) ? defaultAlbum : '');
+    }
+
+    function onDefaultAlbumChange() {
+      defaultAlbum = document.getElementById('defaultAlbumSelect').value;
+      saveAlbumsState();
+      if (!currentEditBaseName) {
+        document.getElementById('currentImageAlbumSelect').value = defaultAlbum;
+      }
+      showToast(defaultAlbum ? `Album mặc định cho ảnh mới: "${defaultAlbum}"` : 'Đã bỏ album mặc định');
+    }
+
+    function createNewAlbumPrompt() {
+      const name = prompt('Nhập tên Album mới:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!albums.includes(clean)) {
+        albums.push(clean);
+      }
+      defaultAlbum = clean;
+      saveAlbumsState();
+      renderAlbumSelects();
+      document.getElementById('currentImageAlbumSelect').value = clean;
+      showToast(`Đã tạo Album "${clean}"`);
+    }
+
+    async function renameSelectedAlbumPrompt() {
+      const filterVal = document.getElementById('albumFilterSelect').value;
+      const curImgVal = document.getElementById('currentImageAlbumSelect').value;
+      const targetOld = (filterVal && filterVal !== '__none__') ? filterVal : (curImgVal || albums[0] || '');
+
+      if (!targetOld) {
+        showToast('Chưa có Album nào để đổi tên.');
+        return;
+      }
+
+      const nextName = prompt(`Đổi tên Album "${targetOld}" thành:`, targetOld);
+      if (!nextName || !nextName.trim()) return;
+      const cleanNext = nextName.trim();
+      if (cleanNext === targetOld) return;
+
+      albums = albums.map((a) => (a === targetOld ? cleanNext : a));
+      if (!albums.includes(cleanNext)) albums.push(cleanNext);
+      if (defaultAlbum === targetOld) defaultAlbum = cleanNext;
+      saveAlbumsState();
+
+      // Cập nhật tất cả ảnh thuộc album cũ sang tên mới
+      if (db) {
+        const tx = db.transaction('indexItems', 'readwrite');
+        const store = tx.objectStore('indexItems');
+        for (const item of allIndexedItems) {
+          if (item.album === targetOld) {
+            item.album = cleanNext;
+            store.put(item);
+            if (rootDirHandle) {
+              try {
+                const dayDir = await getDateDirHandle(item.dateStr, false);
+                const jh = await dayDir.getFileHandle(`${item.baseName}.json`);
+                const jf = await jh.getFile();
+                const jsonObj = JSON.parse(await jf.text());
+                jsonObj.album = cleanNext;
+                const jw = await jh.createWritable();
+                await jw.write(JSON.stringify(jsonObj));
+                await jw.close();
+              } catch (_) {}
+            }
+          }
+        }
+      }
+
+      renderAlbumSelects();
+      if (document.getElementById('albumFilterSelect').value === targetOld) {
+        document.getElementById('albumFilterSelect').value = cleanNext;
+      }
+      if (document.getElementById('currentImageAlbumSelect').value === targetOld) {
+        document.getElementById('currentImageAlbumSelect').value = cleanNext;
+      }
+
+      await loadAllIndexedRecords();
+      refreshLibraryList();
+      showToast(`Đã đổi tên Album "${targetOld}" → "${cleanNext}"`);
+    }
+
+    // =========================================================================
+    // LƯU & ĐỒNG BỘ FILE TRÊN Ổ CỨNG LOCAL
+    // =========================================================================
+    async function getDateDirHandle(dateStr, create = false) {
+      if (!rootDirHandle) return null;
+      const [year, month] = dateStr.split('-');
+      const yearHandle = await rootDirHandle.getDirectoryHandle(year, { create });
+      const monthHandle = await yearHandle.getDirectoryHandle(month, { create });
+      return await monthHandle.getDirectoryHandle(dateStr, { create });
+    }
+
+    function sanitizeFileName(name) {
+      return name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .replace(/[^a-zA-Z0-9-_]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase();
+    }
+
+    async function saveCurrentImage() {
+      commitInlineText();
+      if (!baseImage) {
+        showToast('Chưa có ảnh nào trên khung chỉnh sửa.');
+        return;
+      }
+      if (!rootDirHandle) {
+        await selectStorageFolder();
+        if (!rootDirHandle) return;
+      }
+
+      try {
+        const defaultDate = document.getElementById('filterDayInput').value || getTodayString();
+        const dateStr = currentEditDateStr || defaultDate;
+        const dayDir = await getDateDirHandle(dateStr, true);
+
+        const now = new Date();
+        const timeStamp = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+        const captureTime = currentCaptureTime || getCurrentTimeString();
+        currentCaptureTime = captureTime;
+        updateCaptureTimeBadge(dateStr, captureTime);
+
+        const rawTitle = document.getElementById('imageTitleInput').value.trim();
+        const notes = document.getElementById('imageNotesInput').value.trim();
+        // Không bắt buộc album: nếu người dùng chọn "Không gắn album" trên ảnh hiện tại thì giữ rỗng
+        const selectedAlbum = document.getElementById('currentImageAlbumSelect').value || '';
+        const cleanSlug = rawTitle ? sanitizeFileName(rawTitle) : 'anh-chup';
+        const baseName = currentEditBaseName || `${timeStamp}_${cleanSlug || 'anh-chup'}`;
+
+        const prevSelected = selectedId;
+        selectedId = null;
+        renderCanvas();
+        const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        selectedId = prevSelected;
+        renderCanvas();
+
+        const pngHandle = await dayDir.getFileHandle(`${baseName}.png`, { create: true });
+        const pngWriter = await pngHandle.createWritable();
+        await pngWriter.write(pngBlob);
+        await pngWriter.close();
+
+        // File JSON gọn nhẹ chứa lớp vẽ & thông tin tra cứu (ảnh gốc nằm sẵn ở file .png cùng tên)
+        const projectData = {
+          id: `${dateStr}/${baseName}`,
+          dateStr,
+          captureTime,
+          baseName,
+          title: rawTitle || baseName,
+          album: selectedAlbum,
+          notes,
+          updatedAt: Date.now(),
+          objects
+        };
+
+        const jsonHandle = await dayDir.getFileHandle(`${baseName}.json`, { create: true });
+        const jsonWriter = await jsonHandle.createWritable();
+        await jsonWriter.write(JSON.stringify(projectData, null, 2));
+        await jsonWriter.close();
+
+        if (db) {
+          const tx = db.transaction('indexItems', 'readwrite');
+          tx.objectStore('indexItems').put({
+            id: projectData.id,
+            dateStr,
+            captureTime,
+            baseName,
+            title: projectData.title,
+            album: selectedAlbum,
+            notes,
+            updatedAt: projectData.updatedAt
+          });
+        }
+
+        currentEditBaseName = baseName;
+        currentEditDateStr = dateStr;
+        await loadAllIndexedRecords();
+        refreshLibraryList();
+        showToast(`Đã lưu ${dateStr}/${baseName}.png`);
+      } catch (err) {
+        showToast('Lỗi lưu file: ' + err.message);
+      }
+    }
+
+    async function loadAllIndexedRecords() {
+      if (!db) return;
+      allIndexedItems = await new Promise((resolve) => {
+        const tx = db.transaction('indexItems', 'readonly');
+        const req = tx.objectStore('indexItems').getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.updatedAt - a.updatedAt));
+      });
+      document.getElementById('indexedTotalLabel').textContent = `Tổng kho: ${allIndexedItems.length.toLocaleString('vi-VN')} ảnh`;
+    }
+
+    function refreshLibraryList() {
+      const container = document.getElementById('vaultItemsContainer');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const albumFilter = document.getElementById('albumFilterSelect').value;
+
+      const dayVal = document.getElementById('filterDayInput').value;
+      const monthVal = document.getElementById('filterMonthInput').value;
+      const yearVal = document.getElementById('filterYearSelect').value;
+
+      const filtered = allIndexedItems.filter((item) => {
+        if (timeFilterMode === 'day' && dayVal && item.dateStr !== dayVal) return false;
+        if (timeFilterMode === 'month' && monthVal && !item.dateStr.startsWith(monthVal)) return false;
+        if (timeFilterMode === 'year' && yearVal && !item.dateStr.startsWith(yearVal)) return false;
+
+        if (albumFilter === '__none__' && item.album) return false;
+        if (albumFilter && albumFilter !== '__none__' && item.album !== albumFilter) return false;
+
+        if (query) {
+          const hay = `${item.baseName} ${item.title || ''} ${item.notes || ''} ${item.album || ''} ${item.dateStr} ${item.captureTime || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      currentVisibleItems = filtered;
+      document.getElementById('photoCounterBadge').textContent = `${filtered.length} ảnh`;
+      updateBulkSelectionUI();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-500 py-8 px-3">Không có ảnh nào khớp bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.slice(0, 150).forEach((item) => {
+        const isChecked = selectedMultiIds.has(item.id);
+        const card = document.createElement('div');
+        card.className = `p-2 rounded-lg border transition flex items-start gap-2 ${
+          isChecked ? 'bg-blue-50 border-[#1a73e8]' : 'bg-white hover:bg-blue-50/60 border-[#dadce0] hover:border-[#1a73e8]'
+        }`;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        cb.className = 'mt-1 rounded border-slate-300 text-[#1a73e8] cursor-pointer shrink-0';
+        cb.onclick = (e) => {
+          e.stopPropagation();
+          if (cb.checked) selectedMultiIds.add(item.id);
+          else selectedMultiIds.delete(item.id);
+          refreshLibraryList();
+        };
+
+        const body = document.createElement('div');
+        body.className = 'flex-1 min-w-0 cursor-pointer';
+        const timeText = item.captureTime ? `${item.dateStr} ${item.captureTime}` : item.dateStr;
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title || item.baseName)}</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(timeText)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+            ${item.album ? `<span class="text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200 px-1.5 py-0.2 rounded"><i class="fa-solid fa-folder text-[9px] mr-1"></i>${escapeHtml(item.album)}</span>` : '<span class="text-[10px] text-slate-400">Không gắn album</span>'}
+            <span class="text-[10px] text-slate-400 truncate">${escapeHtml(item.baseName)}.png</span>
+          </div>
+          ${item.notes ? `<div class="text-[10px] text-[#1a73e8] truncate mt-1"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeHtml(item.notes)}</div>` : ''}
+        `;
+        body.onclick = () => openArchivedPhoto(item.dateStr, item.baseName, item.captureTime);
+
+        card.appendChild(cb);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    function toggleSelectAllVisible() {
+      if (currentVisibleItems.length === 0) return;
+      const allSelected = currentVisibleItems.every((it) => selectedMultiIds.has(it.id));
+      if (allSelected) {
+        currentVisibleItems.forEach((it) => selectedMultiIds.delete(it.id));
+      } else {
+        currentVisibleItems.forEach((it) => selectedMultiIds.add(it.id));
+      }
+      refreshLibraryList();
+    }
+
+    function clearMultiSelection() {
+      selectedMultiIds.clear();
+      refreshLibraryList();
+    }
+
+    function updateBulkSelectionUI() {
+      const count = selectedMultiIds.size;
+      document.getElementById('selectedMultiCount').textContent = `${count} đã chọn`;
+      const bar = document.getElementById('bulkAlbumBar');
+      if (count > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('bulkBarLabel').textContent = `Đã chọn ${count} ảnh`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    async function assignSelectedPhotosToAlbum() {
+      if (selectedMultiIds.size === 0) return;
+      const targetAlbum = document.getElementById('bulkTargetAlbumSelect').value;
+
+      if (!rootDirHandle) {
+        await selectStorageFolder();
+        if (!rootDirHandle) return;
+      }
+
+      let updatedCount = 0;
+      const tx = db.transaction('indexItems', 'readwrite');
+      const store = tx.objectStore('indexItems');
+
+      for (const itemId of selectedMultiIds) {
+        const record = allIndexedItems.find((it) => it.id === itemId);
+        if (!record) continue;
+        record.album = targetAlbum;
+        record.updatedAt = Date.now();
+        store.put(record);
+
+        try {
+          const dayDir = await getDateDirHandle(record.dateStr, false);
+          const jh = await dayDir.getFileHandle(`${record.baseName}.json`);
+          const jf = await jh.getFile();
+          const data = JSON.parse(await jf.text());
+          data.album = targetAlbum;
+          const jw = await jh.createWritable();
+          await jw.write(JSON.stringify(data, null, 2));
+          await jw.close();
+        } catch (_) {}
+
+        updatedCount++;
+      }
+
+      tx.oncomplete = async () => {
+        selectedMultiIds.clear();
+        await loadAllIndexedRecords();
+        refreshLibraryList();
+        showToast(targetAlbum ? `Đã gắn ${updatedCount} ảnh vào "${targetAlbum}"` : `Đã gỡ album cho ${updatedCount} ảnh`);
+      };
+    }
+
+    async function openArchivedPhoto(dateStr, baseName, fallbackTime = '') {
+      commitInlineText();
+      if (!rootDirHandle) {
+        await selectStorageFolder();
+        if (!rootDirHandle) return;
+      }
+      try {
+        const dayDir = await getDateDirHandle(dateStr, false);
+        let projectData = null;
+        try {
+          const jh = await dayDir.getFileHandle(`${baseName}.json`);
+          const jf = await jh.getFile();
+          projectData = JSON.parse(await jf.text());
+        } catch (_) {}
+
+        const ph = await dayDir.getFileHandle(`${baseName}.png`);
+        const pf = await ph.getFile();
+        const objectUrl = URL.createObjectURL(pf);
+
+        const img = new Image();
+        img.onload = () => {
+          baseImage = img;
+          canvas.width = img.width;
+          canvas.height = img.height;
+          currentEditBaseName = baseName;
+          currentEditDateStr = dateStr;
+
+          const parsedTime = projectData?.captureTime || fallbackTime || formatTimeFromPrefix(baseName) || '';
+          currentCaptureTime = parsedTime;
+          updateCaptureTimeBadge(dateStr, parsedTime);
+
+          if (projectData && Array.isArray(projectData.objects)) {
+            objects = JSON.parse(JSON.stringify(projectData.objects));
+            document.getElementById('imageTitleInput').value = projectData.title || baseName;
+            document.getElementById('imageNotesInput').value = projectData.notes || '';
+            if (projectData.album && !albums.includes(projectData.album)) {
+              albums.push(projectData.album);
+              saveAlbumsState();
+              renderAlbumSelects();
+            }
+            document.getElementById('currentImageAlbumSelect').value = projectData.album || '';
+          } else {
+            objects = [];
+            document.getElementById('imageTitleInput').value = baseName;
+            document.getElementById('imageNotesInput').value = '';
+            document.getElementById('currentImageAlbumSelect').value = '';
+          }
+
+          selectedId = null;
+          historyStack = [];
+          spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
+          syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+
+          showCanvasReady();
+          applyViewportFitScale();
+          renderCanvas();
+          URL.revokeObjectURL(objectUrl);
+          showToast(`Đã mở ảnh ${dateStr} ${parsedTime}`);
+        };
+        img.src = objectUrl;
+      } catch (err) {
+        showToast('Không thể mở ảnh: ' + err.message);
+      }
+    }
+
+    function formatTimeFromPrefix(baseName) {
+      const m = String(baseName || '').match(/^(\d{2})(\d{2})(\d{2})_/);
+      if (!m) return '';
+      return `${m[1]}:${m[2]}:${m[3]}`;
+    }
+
+    async function reindexVault(silent = false) {
+      if (!rootDirHandle) {
+        await selectStorageFolder();
+        if (!rootDirHandle) return;
+      }
+      if (!silent) showToast('Đang đồng bộ danh sách ảnh trên ổ cứng...');
+      const entries = [];
+      const foundAlbums = new Set(albums);
+
+      for await (const [yName, yHandle] of rootDirHandle.entries()) {
+        if (yHandle.kind !== 'directory' || !/^\d{4}$/.test(yName)) continue;
+        for await (const [mName, mHandle] of yHandle.entries()) {
+          if (mHandle.kind !== 'directory' || !/^\d{2}$/.test(mName)) continue;
+          for await (const [dName, dHandle] of mHandle.entries()) {
+            if (dHandle.kind !== 'directory' || !/^\d{4}-\d{2}-\d{2}$/.test(dName)) continue;
+            for await (const [fName, fHandle] of dHandle.entries()) {
+              if (fHandle.kind === 'file' && fName.endsWith('.png')) {
+                const baseName = fName.replace(/\.png$/, '');
+                let meta = { title: baseName, album: '', captureTime: formatTimeFromPrefix(baseName), notes: '', updatedAt: Date.now() };
+                try {
+                  const jh = await dHandle.getFileHandle(`${baseName}.json`);
+                  const jf = await jh.getFile();
+                  meta = JSON.parse(await jf.text());
+                } catch (_) {}
+                if (meta.album) foundAlbums.add(meta.album);
+                entries.push({
+                  id: `${dName}/${baseName}`,
+                  dateStr: dName,
+                  captureTime: meta.captureTime || formatTimeFromPrefix(baseName),
+                  baseName,
+                  title: meta.title || baseName,
+                  album: meta.album || '',
+                  notes: meta.notes || '',
+                  updatedAt: meta.updatedAt || Date.now()
+                });
+              }
+            }
+          }
+        }
+      }
+
+      albums = foundAlbums.size > 0 ? Array.from(foundAlbums) : ['Demo Album'];
+      saveAlbumsState();
+      renderAlbumSelects();
+
+      if (db) {
+        const tx = db.transaction('indexItems', 'readwrite');
+        const store = tx.objectStore('indexItems');
+        store.clear();
+        entries.forEach((e) => store.put(e));
+        tx.oncomplete = async () => {
+          await loadAllIndexedRecords();
+          refreshLibraryList();
+          if (!silent) showToast(`Đã đồng bộ ${entries.length} ảnh`);
+        };
+      }
+    }
+
+    // =========================================================================
+    // NHẬP ẢNH (PASTE CTRL+V & MỞ FILE)
+    // =========================================================================
+    function blobToDataUrl(blob) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function loadNewImageBlob(blob) {
+      commitInlineText();
+      const dataUrl = await blobToDataUrl(blob);
+      const img = new Image();
+      img.onload = () => {
+        baseImage = img;
+        canvas.width = img.width;
+        canvas.height = img.height;
+        objects = [];
+        selectedId = null;
+        historyStack = [];
+        currentEditBaseName = null;
+        currentEditDateStr = document.getElementById('filterDayInput').value || getTodayString();
+        currentCaptureTime = getCurrentTimeString();
+        updateCaptureTimeBadge(currentEditDateStr, currentCaptureTime);
+
+        spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
+        syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+        document.getElementById('imageTitleInput').value = '';
+        document.getElementById('imageNotesInput').value = '';
+        document.getElementById('currentImageAlbumSelect').value = albums.includes(defaultAlbum) ? defaultAlbum : '';
+        showCanvasReady();
+        applyViewportFitScale();
+        renderCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    function showCanvasReady() {
+      document.getElementById('emptyCanvasState').classList.add('hidden');
+      canvas.classList.remove('hidden');
+    }
+
+    function handleFileInput(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadNewImageBlob(file);
+      e.target.value = '';
+    }
+
+    window.addEventListener('paste', (e) => {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            loadNewImageBlob(blob);
+            setActiveTool('spotlight');
+            showToast('Đã dán ảnh — kéo chuột để khoanh vùng Spotlight');
+          }
+          break;
+        }
+      }
+    });
+
+    // =========================================================================
+    // CÔNG CỤ & THUỘC TÍNH SPOTLIGHT / CHỮ / CHÚ THÍCH / CHE MỜ
+    // =========================================================================
+    function setActiveTool(tool) {
+      commitInlineText();
+      activeTool = tool;
+      document.querySelectorAll('.tool-btn, .spotlight-hero-btn').forEach((btn) => {
+        btn.classList.remove('active');
+      });
+      const target = document.getElementById(`tool-${tool}`);
+      if (target) target.classList.add('active');
+
+      if (tool === 'spotlight') {
+        selectedId = null;
+        spotlightDefaults = { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit };
+        syncSpotlightControlsToUI(spotlightDefaults);
+      }
+
+      canvas.style.cursor = tool === 'select' ? 'default' : (tool === 'text' ? 'text' : 'crosshair');
+      renderCanvas();
+    }
+
+    function setAnnotationColor(hex) {
+      currentColor = hex;
+      document.getElementById('customColorPicker').value = hex;
+
+      const inlineInput = document.getElementById('inlineTextInput');
+      if (!document.getElementById('inlineTextBoxWrapper').classList.contains('hidden')) {
+        inlineInput.style.color = hex;
+      }
+
+      const sel = objects.find((o) => o.id === selectedId);
+      if (sel && sel.type !== 'blur') {
+        pushHistory();
+        sel.color = hex;
+        renderCanvas();
+      }
+    }
+
+    function toggleShadowSwitch() {
+      const sel = objects.find((o) => o.id === selectedId && o.type === 'spotlight');
+      if (sel) {
+        pushHistory();
+        sel.shadow = !sel.shadow;
+        syncSpotlightControlsToUI({
+          zoom: sel.zoom ?? 100,
+          dim: sel.dim ?? 15,
+          blur: sel.blur ?? 1,
+          radius: sel.radius ?? 8,
+          shadow: sel.shadow,
+          fit: spotlightDefaults.fit,
+          horiz: sel.horiz ?? 0,
+          vert: sel.vert ?? 0,
+          borderEnabled: Boolean(sel.borderEnabled)
+        });
+        renderCanvas();
+      } else {
+        spotlightDefaults.shadow = !spotlightDefaults.shadow;
+        syncSpotlightControlsToUI(spotlightDefaults);
+      }
+    }
+
+    function toggleFitSwitch() {
+      spotlightDefaults.fit = !spotlightDefaults.fit;
+      syncSpotlightControlsToUI();
+      applyViewportFitScale();
+    }
+
+    function toggleSpotlightBorderSwitch() {
+      const sel = objects.find((o) => o.id === selectedId && o.type === 'spotlight');
+      if (sel) {
+        pushHistory();
+        sel.borderEnabled = !sel.borderEnabled;
+        syncSpotlightControlsToUI({
+          zoom: sel.zoom ?? 100,
+          dim: sel.dim ?? 15,
+          blur: sel.blur ?? 1,
+          radius: sel.radius ?? 8,
+          shadow: Boolean(sel.shadow),
+          fit: spotlightDefaults.fit,
+          horiz: sel.horiz ?? 0,
+          vert: sel.vert ?? 0,
+          borderEnabled: sel.borderEnabled
+        });
+        renderCanvas();
+      } else {
+        spotlightDefaults.borderEnabled = !spotlightDefaults.borderEnabled;
+        syncSpotlightControlsToUI(spotlightDefaults);
+      }
+    }
+
+    function resetSpotlightDefaults() {
+      spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
+      syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+      applyViewportFitScale();
+      const sel = objects.find((o) => o.id === selectedId && o.type === 'spotlight');
+      if (sel) {
+        pushHistory();
+        Object.assign(sel, { ...DEFAULT_SPOTLIGHT });
+        renderCanvas();
+      }
+      showToast('Đã đặt lại thông số Spotlight mặc định');
+    }
+
+    function syncSpotlightControlsToUI(values = spotlightDefaults) {
+      document.getElementById('spotZoomRange').value = values.zoom;
+      document.getElementById('spotZoomVal').textContent = `${values.zoom}%`;
+
+      document.getElementById('spotDimRange').value = values.dim;
+      document.getElementById('spotDimVal').textContent = `${values.dim}%`;
+
+      document.getElementById('spotBlurRange').value = values.blur;
+      document.getElementById('spotBlurVal').textContent = `${values.blur}%`;
+
+      document.getElementById('spotRadiusRange').value = values.radius ?? 8;
+      document.getElementById('spotRadiusVal').textContent = `${values.radius ?? 8}px`;
+
+      document.getElementById('spotHorizRange').value = values.horiz;
+      document.getElementById('spotHorizVal').textContent = `${values.horiz}%`;
+
+      document.getElementById('spotVertRange').value = values.vert;
+      document.getElementById('spotVertVal').textContent = `${values.vert}%`;
+
+      const shadowTrack = document.getElementById('spotShadowSwitch');
+      const shadowLabel = document.getElementById('spotShadowLabel');
+      shadowTrack.classList.toggle('active', Boolean(values.shadow));
+      shadowLabel.textContent = values.shadow ? 'Bật' : 'Tắt';
+      shadowLabel.className = values.shadow ? 'text-[11px] font-semibold text-[#1a73e8]' : 'text-[11px] font-semibold text-slate-500';
+
+      const fitTrack = document.getElementById('spotFitSwitch');
+      const fitLabel = document.getElementById('spotFitLabel');
+      fitTrack.classList.toggle('active', Boolean(values.fit));
+      fitLabel.textContent = values.fit ? 'Bật' : 'Tắt';
+      fitLabel.className = values.fit ? 'text-[11px] font-semibold text-[#1a73e8]' : 'text-[11px] font-semibold text-slate-500';
+
+      const borderTrack = document.getElementById('spotBorderSwitch');
+      const borderLabel = document.getElementById('spotBorderLabel');
+      borderTrack.classList.toggle('active', Boolean(values.borderEnabled));
+      borderLabel.textContent = values.borderEnabled ? 'Bật' : 'Tắt';
+      borderLabel.className = values.borderEnabled ? 'text-[11px] font-semibold text-[#1a73e8]' : 'text-[11px] font-semibold text-slate-500';
+    }
+
+    function onSpotlightPropChange() {
+      const sel = objects.find((o) => o.id === selectedId && o.type === 'spotlight');
+      const updated = {
+        zoom: parseInt(document.getElementById('spotZoomRange').value, 10),
+        dim: parseInt(document.getElementById('spotDimRange').value, 10),
+        blur: parseInt(document.getElementById('spotBlurRange').value, 10),
+        radius: parseInt(document.getElementById('spotRadiusRange').value, 10),
+        horiz: parseInt(document.getElementById('spotHorizRange').value, 10),
+        vert: parseInt(document.getElementById('spotVertRange').value, 10),
+        shadow: sel ? Boolean(sel.shadow) : spotlightDefaults.shadow,
+        fit: spotlightDefaults.fit,
+        borderEnabled: sel ? Boolean(sel.borderEnabled) : spotlightDefaults.borderEnabled
+      };
+
+      syncSpotlightControlsToUI(updated);
+      applyViewportFitScale();
+
+      if (sel) {
+        Object.assign(sel, updated);
+        renderCanvas();
+      } else {
+        spotlightDefaults = { ...updated };
+      }
+    }
+
+    function onAnnotationPropChange() {
+      currentFontSize = parseInt(document.getElementById('fontSizeRange').value, 10);
+      strokeWidth = parseInt(document.getElementById('strokeWidthRange').value, 10);
+      privacyMode = document.getElementById('privacyModeSelect').value;
+      privacyStrength = parseInt(document.getElementById('privacyStrengthRange').value, 10);
+
+      document.getElementById('fontSizeVal').textContent = `${currentFontSize}px`;
+      document.getElementById('strokeWidthVal').textContent = `${strokeWidth}px`;
+      document.getElementById('privacyStrengthVal').textContent = `${privacyStrength}`;
+
+      const inlineInput = document.getElementById('inlineTextInput');
+      if (!document.getElementById('inlineTextBoxWrapper').classList.contains('hidden')) {
+        const rect = canvas.getBoundingClientRect();
+        const scale = canvas.width ? (rect.width / canvas.width) : 1;
+        inlineInput.style.fontSize = `${Math.max(12, Math.round(currentFontSize * scale))}px`;
+      }
+
+      const sel = objects.find((o) => o.id === selectedId);
+      if (sel) {
+        if (sel.type === 'blur') {
+          sel.privacyMode = privacyMode;
+          sel.strength = privacyStrength;
+        } else if (sel.type === 'text' || sel.type === 'callout') {
+          sel.fontSize = currentFontSize;
+          sel.strokeWidth = strokeWidth;
+        } else {
+          sel.strokeWidth = strokeWidth;
+        }
+        renderCanvas();
+      }
+    }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify(objects));
+      if (historyStack.length > 40) historyStack.shift();
+    }
+
+    function undoAction() {
+      if (historyStack.length === 0) return;
+      objects = JSON.parse(historyStack.pop());
+      selectedId = null;
+      renderCanvas();
+      showToast('Đã hoàn tác');
+    }
+
+    function deleteSelectedObject() {
+      if (!selectedId) return;
+      pushHistory();
+      objects = objects.filter((o) => o.id !== selectedId);
+      selectedId = null;
+      renderCanvas();
+    }
+
+    // =========================================================================
+    // NHẬP CHỮ TRỰC TIẾP TRÊN ẢNH (INLINE TEXT EDITOR)
+    // =========================================================================
+    function openInlineTextEditor(canvasPt, clientX, clientY, existingObj = null) {
+      const wrapper = document.getElementById('inlineTextBoxWrapper');
+      const input = document.getElementById('inlineTextInput');
+
+      pendingTextPoint = canvasPt;
+      editingTextObjId = existingObj ? existingObj.id : null;
+
+      if (existingObj) {
+        currentColor = existingObj.color || currentColor;
+        currentFontSize = existingObj.fontSize || 22;
+        document.getElementById('customColorPicker').value = currentColor;
+        document.getElementById('fontSizeRange').value = currentFontSize;
+        document.getElementById('fontSizeVal').textContent = `${currentFontSize}px`;
+        input.value = existingObj.text || '';
+      } else {
+        input.value = '';
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const scale = canvas.width ? (rect.width / canvas.width) : 1;
+      input.style.color = currentColor;
+      input.style.fontSize = `${Math.max(12, Math.round(currentFontSize * scale))}px`;
+
+      wrapper.style.left = `${Math.min(window.innerWidth - 220, Math.max(12, clientX))}px`;
+      wrapper.style.top = `${Math.min(window.innerHeight - 100, Math.max(54, clientY - 14))}px`;
+      wrapper.classList.remove('hidden');
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function commitInlineText() {
+      const wrapper = document.getElementById('inlineTextBoxWrapper');
+      if (wrapper.classList.contains('hidden')) return;
+
+      const input = document.getElementById('inlineTextInput');
+      const textVal = input.value.trim();
+      wrapper.classList.add('hidden');
+
+      if (editingTextObjId) {
+        const target = objects.find((o) => o.id === editingTextObjId);
+        if (target && textVal) {
+          pushHistory();
+          target.text = textVal;
+          target.color = currentColor;
+          target.fontSize = currentFontSize;
+        }
+      } else if (textVal && pendingTextPoint) {
+        pushHistory();
+        const textObj = {
+          id: Date.now() + Math.random(),
+          type: 'text',
+          x: pendingTextPoint.x,
+          y: pendingTextPoint.y,
+          text: textVal,
+          color: currentColor,
+          fontSize: currentFontSize
+        };
+        objects.push(textObj);
+        selectedId = textObj.id;
+        setActiveTool('select');
+      }
+
+      pendingTextPoint = null;
+      editingTextObjId = null;
+      renderCanvas();
+    }
+
+    document.getElementById('inlineTextInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('inlineTextBoxWrapper').classList.add('hidden');
+        pendingTextPoint = null;
+        editingTextObjId = null;
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        commitInlineText();
+      }
+    });
+
+    // =========================================================================
+    // KÉO ĐỔI KÍCH THƯỚC (RESIZE HANDLES) & DI CHUYỂN ĐỐI TƯỢNG
+    // =========================================================================
+    function isResizableType(type) {
+      return type === 'spotlight' || type === 'box' || type === 'callout' || type === 'blur';
+    }
+
+    function getNormalizedRect(o) {
+      const x1 = Math.min(o.x, o.x + o.w);
+      const y1 = Math.min(o.y, o.y + o.h);
+      const w = Math.abs(o.w);
+      const h = Math.abs(o.h);
+      return { x: x1, y: y1, w, h };
+    }
+
+    function getResizeHandles(o) {
+      const { x, y, w, h } = getNormalizedRect(o);
+      return [
+        { id: 'nw', x: x, y: y, cursor: 'nwse-resize' },
+        { id: 'n',  x: x + w / 2, y: y, cursor: 'ns-resize' },
+        { id: 'ne', x: x + w, y: y, cursor: 'nesw-resize' },
+        { id: 'e',  x: x + w, y: y + h / 2, cursor: 'ew-resize' },
+        { id: 'se', x: x + w, y: y + h, cursor: 'nwse-resize' },
+        { id: 's',  x: x + w / 2, y: y + h, cursor: 'ns-resize' },
+        { id: 'sw', x: x, y: y + h, cursor: 'nesw-resize' },
+        { id: 'w',  x: x, y: y + h / 2, cursor: 'ew-resize' }
+      ];
+    }
+
+    function hitTestResizeHandle(px, py, o) {
+      if (!o || !isResizableType(o.type)) return null;
+      const rect = canvas.getBoundingClientRect();
+      const hitRadius = Math.max(10, 10 * (canvas.width / Math.max(1, rect.width)));
+      const handles = getResizeHandles(o);
+      return handles.find((h) => Math.abs(px - h.x) <= hitRadius && Math.abs(py - h.y) <= hitRadius) || null;
+    }
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!baseImage) return;
+      commitInlineText();
+      const pt = getCanvasPoint(e);
+
+      if (activeTool === 'select') {
+        const currentSel = objects.find((o) => o.id === selectedId);
+        if (currentSel) {
+          const handle = hitTestResizeHandle(pt.x, pt.y, currentSel);
+          if (handle) {
+            pushHistory();
+            activeHandle = handle.id;
+            const norm = getNormalizedRect(currentSel);
+            currentSel.x = norm.x;
+            currentSel.y = norm.y;
+            currentSel.w = norm.w;
+            currentSel.h = norm.h;
+            origRect = { ...norm };
+            startX = pt.x;
+            startY = pt.y;
+            return;
+          }
+        }
+
+        const hit = [...objects].reverse().find((o) => hitTestObject(pt.x, pt.y, o));
+        selectedId = hit ? hit.id : null;
+        if (hit) {
+          pushHistory();
+          isDragging = true;
+          dragOffsetX = pt.x - hit.x;
+          dragOffsetY = pt.y - hit.y;
+
+          if (hit.type === 'spotlight') {
+            syncSpotlightControlsToUI({
+              zoom: hit.zoom ?? 100,
+              dim: hit.dim ?? 15,
+              blur: hit.blur ?? 1,
+              radius: hit.radius ?? 8,
+              shadow: Boolean(hit.shadow),
+              fit: spotlightDefaults.fit,
+              horiz: hit.horiz ?? 0,
+              vert: hit.vert ?? 0,
+              borderEnabled: Boolean(hit.borderEnabled)
+            });
+          } else if (hit.type === 'text' || hit.type === 'callout') {
+            currentColor = hit.color || currentColor;
+            currentFontSize = hit.fontSize || 22;
+            document.getElementById('customColorPicker').value = currentColor;
+            document.getElementById('fontSizeRange').value = currentFontSize;
+            document.getElementById('fontSizeVal').textContent = `${currentFontSize}px`;
+          }
+        }
+        renderCanvas();
+        return;
+      }
+
+      if (activeTool === 'step') {
+        pushHistory();
+        const nextNum = objects.filter((o) => o.type === 'step').length + 1;
+        const stepObj = {
+          id: Date.now() + Math.random(),
+          type: 'step',
+          x: pt.x,
+          y: pt.y,
+          num: nextNum,
+          color: currentColor
+        };
+        objects.push(stepObj);
+        selectedId = stepObj.id;
+        renderCanvas();
+        return;
+      }
+
+      if (activeTool === 'text') {
+        openInlineTextEditor(pt, e.clientX, e.clientY, null);
+        return;
+      }
+
+      pushHistory();
+      isDrawing = true;
+      startX = pt.x;
+      startY = pt.y;
+
+      const spotInit = activeTool === 'spotlight'
+        ? { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit, borderEnabled: spotlightDefaults.borderEnabled }
+        : {};
+      if (activeTool === 'spotlight') {
+        spotlightDefaults = { ...spotInit };
+        syncSpotlightControlsToUI(spotInit);
+      }
+
+      const newObj = {
+        id: Date.now() + Math.random(),
+        type: activeTool,
+        x: pt.x,
+        y: pt.y,
+        w: 0,
+        h: 0,
+        color: activeTool === 'spotlight' ? '#f97316' : currentColor,
+        strokeWidth: activeTool === 'spotlight' ? 2 : strokeWidth,
+        fontSize: currentFontSize,
+        privacyMode,
+        strength: privacyStrength,
+        text: activeTool === 'callout' ? 'Chú thích' : '',
+        ...spotInit
+      };
+      objects.push(newObj);
+      selectedId = newObj.id;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!baseImage) return;
+      const pt = getCanvasPoint(e);
+
+      if (activeTool === 'select' && !isDragging && !activeHandle) {
+        const sel = objects.find((o) => o.id === selectedId);
+        const handle = hitTestResizeHandle(pt.x, pt.y, sel);
+        if (handle) {
+          canvas.style.cursor = handle.cursor;
+        } else if (sel && hitTestObject(pt.x, pt.y, sel)) {
+          canvas.style.cursor = 'move';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      }
+
+      if (activeHandle && selectedId && origRect) {
+        const sel = objects.find((o) => o.id === selectedId);
+        if (!sel) return;
+        const dx = pt.x - startX;
+        const dy = pt.y - startY;
+        let { x, y, w, h } = origRect;
+
+        if (activeHandle.includes('e')) w = Math.max(12, origRect.w + dx);
+        if (activeHandle.includes('s')) h = Math.max(12, origRect.h + dy);
+        if (activeHandle.includes('w')) {
+          const newW = Math.max(12, origRect.w - dx);
+          x = origRect.x + (origRect.w - newW);
+          w = newW;
+        }
+        if (activeHandle.includes('n')) {
+          const newH = Math.max(12, origRect.h - dy);
+          y = origRect.y + (origRect.h - newH);
+          h = newH;
+        }
+
+        sel.x = x;
+        sel.y = y;
+        sel.w = w;
+        sel.h = h;
+        renderCanvas();
+        return;
+      }
+
+      if (isDrawing) {
+        const cur = objects[objects.length - 1];
+        if (!cur) return;
+        cur.w = pt.x - startX;
+        cur.h = pt.y - startY;
+        renderCanvas();
+      } else if (isDragging && selectedId) {
+        const sel = objects.find((o) => o.id === selectedId);
+        if (!sel) return;
+        sel.x = pt.x - dragOffsetX;
+        sel.y = pt.y - dragOffsetY;
+        renderCanvas();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (activeHandle) {
+        activeHandle = null;
+        origRect = null;
+        renderCanvas();
+      }
+      if (isDrawing) {
+        isDrawing = false;
+        const cur = objects[objects.length - 1];
+        if (cur && cur.type !== 'arrow') {
+          if (cur.w < 0) {
+            cur.x += cur.w;
+            cur.w = Math.abs(cur.w);
+          }
+          if (cur.h < 0) {
+            cur.y += cur.h;
+            cur.h = Math.abs(cur.h);
+          }
+        }
+        if (cur && cur.type === 'callout') {
+          const entered = prompt('Nhập nội dung trong khung lời:', 'Chú thích');
+          if (entered !== null && entered.trim() !== '') {
+            cur.text = entered.trim();
+          }
+        }
+        if (cur && (cur.type === 'spotlight' || cur.type === 'box' || cur.type === 'blur' || cur.type === 'callout')) {
+          setActiveTool('select');
+          selectedId = cur.id;
+        }
+        renderCanvas();
+      }
+      isDragging = false;
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+      if (!baseImage) return;
+      const pt = getCanvasPoint(e);
+      const hit = [...objects].reverse().find((o) => hitTestObject(pt.x, pt.y, o));
+      if (!hit) return;
+      if (hit.type === 'text') {
+        openInlineTextEditor({ x: hit.x, y: hit.y }, e.clientX, e.clientY, hit);
+      } else if (hit.type === 'callout') {
+        const updatedText = prompt('Sửa nội dung khung lời:', hit.text || '');
+        if (updatedText !== null && updatedText.trim() !== '') {
+          pushHistory();
+          hit.text = updatedText.trim();
+          renderCanvas();
+        }
+      }
+    });
+
+    function hitTestObject(px, py, o) {
+      if (o.type === 'step') {
+        return Math.hypot(px - o.x, py - o.y) <= 20;
+      }
+      if (o.type === 'text') {
+        const lines = String(o.text || '').split('\n');
+        const fSize = o.fontSize || 22;
+        const maxChars = Math.max(...lines.map((l) => l.length), 3);
+        const boxW = maxChars * fSize * 0.65 + 20;
+        const boxH = lines.length * fSize * 1.25 + 12;
+        return px >= o.x - 8 && px <= o.x + boxW && py >= o.y - fSize && py <= o.y + boxH - fSize;
+      }
+      if (o.type === 'arrow') {
+        const minX = Math.min(o.x, o.x + o.w) - 16;
+        const maxX = Math.max(o.x, o.x + o.w) + 16;
+        const minY = Math.min(o.y, o.y + o.h) - 16;
+        const maxY = Math.max(o.y, o.y + o.h) + 16;
+        return px >= minX && px <= maxX && py >= minY && py <= maxY;
+      }
+      const { x, y, w, h } = getNormalizedRect(o);
+      return px >= x && px <= x + w && py >= y && py <= y + h;
+    }
+
+    // =========================================================================
+    // VẼ CANVAS (SPOTLIGHT BO GÓC NHẸ & KHÔNG VIỀN MẶC ĐỊNH)
+    // =========================================================================
+    function buildRoundedRectPath(context, x, y, w, h, radius) {
+      const r = Math.max(0, Math.min(radius, w / 2, h / 2));
+      context.beginPath();
+      if (r === 0) {
+        context.rect(x, y, w, h);
+      } else {
+        context.roundRect(x, y, w, h, r);
+      }
+    }
+
+    function renderCanvas() {
+      if (!baseImage) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const spotlights = objects.filter((o) => o.type === 'spotlight');
+
+      if (spotlights.length > 0) {
+        const primarySpot = spotlights[0];
+        const dimAlpha = (primarySpot.dim ?? 15) / 100;
+        const blurPx = ((primarySpot.blur ?? 1) / 100) * 20;
+
+        ctx.save();
+        if (blurPx > 0.1) ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+        ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        spotlights.forEach((sp) => {
+          const { x: sx, y: sy, w: sw, h: sh } = getNormalizedRect(sp);
+          if (sw < 2 || sh < 2) return;
+
+          const cornerRadius = sp.radius ?? 8;
+          const zoomFactor = Math.max(1, (sp.zoom ?? 100) / 100);
+          const panX = ((sp.horiz ?? 0) / 100) * sw;
+          const panY = ((sp.vert ?? 0) / 100) * sh;
+
+          if (sp.shadow) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 5;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.01)';
+            buildRoundedRectPath(ctx, sx, sy, sw, sh, cornerRadius);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.save();
+          buildRoundedRectPath(ctx, sx, sy, sw, sh, cornerRadius);
+          ctx.clip();
+
+          if (zoomFactor === 1 && panX === 0 && panY === 0) {
+            ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+          } else {
+            const centerX = sx + sw / 2 + panX;
+            const centerY = sy + sh / 2 + panY;
+            const srcW = sw / zoomFactor;
+            const srcH = sh / zoomFactor;
+            const srcX = Math.max(0, Math.min(canvas.width - srcW, centerX - srcW / 2));
+            const srcY = Math.max(0, Math.min(canvas.height - srcH, centerY - srcH / 2));
+            ctx.drawImage(
+              baseImage,
+              srcX,
+              srcY,
+              Math.min(srcW, canvas.width - srcX),
+              Math.min(srcH, canvas.height - srcY),
+              sx,
+              sy,
+              sw,
+              sh
+            );
+          }
+          ctx.restore();
+
+          if (sp.borderEnabled) {
+            ctx.save();
+            ctx.strokeStyle = sp.color || '#f97316';
+            ctx.lineWidth = sp.strokeWidth || 2;
+            buildRoundedRectPath(ctx, sx, sy, sw, sh, cornerRadius);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      } else {
+        ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+      }
+
+      objects.filter((o) => o.type === 'blur').forEach((bl) => {
+        const { x: bx, y: by, w: bw, h: bh } = getNormalizedRect(bl);
+        if (bw < 2 || bh < 2) return;
+        drawPrivacyRegion(bx, by, bw, bh, bl.privacyMode || 'blur', bl.strength || 14);
+      });
+
+      objects.forEach((o) => {
+        if (o.type === 'box') {
+          ctx.save();
+          ctx.strokeStyle = o.color;
+          ctx.lineWidth = o.strokeWidth || 3;
+          ctx.strokeRect(o.x, o.y, o.w, o.h);
+          ctx.restore();
+        } else if (o.type === 'arrow') {
+          drawArrowShape(o.x, o.y, o.x + o.w, o.y + o.h, o.color, o.strokeWidth || 3);
+        } else if (o.type === 'callout') {
+          drawCalloutBubble(o.x, o.y, o.w, o.h, o.text || 'Chú thích', o.color, o.strokeWidth || 2, o.fontSize || 16);
+        } else if (o.type === 'text') {
+          ctx.save();
+          const fSize = o.fontSize || 22;
+          ctx.font = `700 ${fSize}px Inter, sans-serif`;
+          ctx.fillStyle = o.color;
+          ctx.textBaseline = 'alphabetic';
+          const lines = String(o.text || '').split('\n');
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, o.x, o.y + idx * (fSize * 1.25));
+          });
+          ctx.restore();
+        } else if (o.type === 'step') {
+          ctx.save();
+          ctx.fillStyle = o.color;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(o.num), o.x, o.y + 0.5);
+          ctx.restore();
+        }
+
+        if (o.id === selectedId) {
+          drawSelectionOverlay(o);
+        }
+      });
+    }
+
+    function drawPrivacyRegion(x, y, w, h, mode, strength) {
+      const ix = Math.max(0, Math.floor(x));
+      const iy = Math.max(0, Math.floor(y));
+      const iw = Math.min(canvas.width - ix, Math.floor(w));
+      const ih = Math.min(canvas.height - iy, Math.floor(h));
+      if (iw <= 0 || ih <= 0) return;
+
+      if (mode === 'blur') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ix, iy, iw, ih);
+        ctx.clip();
+        ctx.filter = `blur(${Math.max(4, strength)}px)`;
+        ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        return;
+      }
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tctx = tempCanvas.getContext('2d');
+      tctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+
+      const block = Math.max(4, strength);
+      ctx.save();
+      for (let py = iy; py < iy + ih; py += block) {
+        for (let px = ix; px < ix + iw; px += block) {
+          const sample = tctx.getImageData(
+            Math.min(canvas.width - 1, px + Math.floor(block / 2)),
+            Math.min(canvas.height - 1, py + Math.floor(block / 2)),
+            1,
+            1
+          ).data;
+          ctx.fillStyle = `rgb(${sample[0]}, ${sample[1]}, ${sample[2]})`;
+          const cw = Math.min(block, ix + iw - px);
+          const ch = Math.min(block, iy + ih - py);
+          ctx.fillRect(px, py, cw, ch);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawArrowShape(x1, y1, x2, y2, color, width) {
+      const headLen = 14 + width * 1.4;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCalloutBubble(x, y, w, h, text, color, width, fontSize) {
+      const rx = Math.min(x, x + w);
+      const ry = Math.min(y, y + h);
+      const rw = Math.max(90, Math.abs(w));
+      const rh = Math.max(40, Math.abs(h));
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(rx + 14, ry + rh);
+      ctx.lineTo(rx + 24, ry + rh);
+      ctx.lineTo(rx + 12, ry + rh + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, rx + 10, ry + rh / 2, rw - 20);
+      ctx.restore();
+    }
+
+    function drawSelectionOverlay(o) {
+      ctx.save();
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 3]);
+
+      if (o.type === 'step') {
+        ctx.strokeRect(o.x - 19, o.y - 19, 38, 38);
+      } else if (o.type === 'text') {
+        const lines = String(o.text || '').split('\n');
+        const fSize = o.fontSize || 22;
+        const maxChars = Math.max(...lines.map((l) => l.length), 3);
+        ctx.strokeRect(o.x - 6, o.y - fSize, maxChars * fSize * 0.65 + 14, lines.length * fSize * 1.25 + 8);
+      } else {
+        const { x, y, w, h } = getNormalizedRect(o);
+        ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+
+        if (isResizableType(o.type)) {
+          ctx.setLineDash([]);
+          const handles = getResizeHandles(o);
+          handles.forEach((hd) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2;
+            ctx.fillRect(hd.x - 5, hd.y - 5, 10, 10);
+            ctx.strokeRect(hd.x - 5, hd.y - 5, 10, 10);
+          });
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SAO CHÉP, TẢI PNG & KHO ẢNH
+    // =========================================================================
+    async function copyImageToClipboard() {
+      commitInlineText();
+      if (!baseImage) {
+        showToast('Chưa có ảnh để sao chép.');
+        return;
+      }
+      const prev = selectedId;
+      selectedId = null;
+      renderCanvas();
+      canvas.toBlob(async (blob) => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('Đã sao chép ảnh vào bộ nhớ tạm');
+        } catch (_) {
+          showToast('Không thể truy cập bộ nhớ tạm trên trình duyệt này.');
+        } finally {
+          selectedId = prev;
+          renderCanvas();
+        }
+      });
+    }
+
+    function exportPngFile() {
+      commitInlineText();
+      if (!baseImage) {
+        showToast('Chưa có ảnh để tải xuống.');
+        return;
+      }
+      const prev = selectedId;
+      selectedId = null;
+      renderCanvas();
+      const link = document.createElement('a');
+      const title = sanitizeFileName(document.getElementById('imageTitleInput').value.trim()) || 'spotlight-it';
+      link.download = `${title}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      selectedId = prev;
+      renderCanvas();
+      showToast('Đã tải file PNG');
+    }
+
+    function toggleLibraryDrawer() {
+      const drawer = document.getElementById('libraryDrawer');
+      const btn = document.getElementById('btnToggleLibrary');
+      drawer.classList.toggle('hidden');
+      btn.classList.toggle('active-view', !drawer.classList.contains('hidden'));
+      applyViewportFitScale();
+    }
+
+    // =========================================================================
+    // SPOTLIGHT TOUR HƯỚNG DẪN SỬ DỤNG CÁC THÀNH PHẦN (ENTER & MŨI TÊN)
+    // =========================================================================
+    let tourStepIndex = 0;
+
+    function isTourOpen() {
+      return Boolean(document.getElementById('spotlightTourOverlay'));
+    }
+
+    function getTourSteps() {
+      return [
+        {
+          target: null,
+          title: 'Chào mừng đến với Spotlight It',
+          desc: 'Dùng phím Enter hoặc Mũi tên Phải/Trái để di chuyển qua lại các bước hướng dẫn, hoặc nhấn Esc để thoát.'
+        },
+        {
+          target: () => document.getElementById('tool-spotlight'),
+          title: 'Nút Spotlight nổi bật',
+          desc: 'Khoanh vùng làm nổi bật trọng tâm trên ảnh (phím S). Mặc định có bo góc nhẹ 8px và không viền; có thể bật viền ở Tùy chọn nâng cao.'
+        },
+        {
+          target: () => document.getElementById('annotationToolsCluster'),
+          title: 'Bộ công cụ Chú thích & Che mờ',
+          desc: 'Gồm Chọn & Sửa (kéo 8 nút góc/cạnh đổi kích thước), Mũi tên, Ghi chú (gõ trực tiếp, chỉnh màu & cỡ chữ), Khung lời, Khung viền, Đánh số và Che mờ Blur.'
+        },
+        {
+          target: () => document.getElementById('propertiesPanel'),
+          title: 'Bảng thông số & Tùy chọn nâng cao',
+          desc: 'Điều chỉnh Phóng đại, Làm tối, Làm mờ, Bo góc, vị trí Ngang/Dọc hoặc bật Viền khung Spotlight trong mục Tùy chọn nâng cao.'
+        },
+        {
+          target: () => document.getElementById('libraryDrawer'),
+          title: 'Lọc Ngày / Tháng / Năm & Quản lý Album',
+          desc: 'Lọc ảnh theo Ngày, Tháng, Năm, tạo/đổi tên Album, chọn Album mặc định (không bắt buộc) hoặc tích chọn nhiều ảnh để gắn Album.'
+        },
+        {
+          target: () => document.getElementById('navActionGroup'),
+          title: 'Lưu ổ cứng, Sao chép & Tải PNG',
+          desc: 'Chọn thư mục gốc trên ổ cứng, lưu ảnh kèm lớp chỉnh sửa (Ctrl+S), sao chép nhanh (Ctrl+C) hoặc tải file PNG về máy.'
+        }
+      ];
+    }
+
+    function openTour() {
+      if (isTourOpen()) return;
+      const overlay = document.createElement('div');
+      overlay.id = 'spotlightTourOverlay';
+      overlay.className = 'fixed inset-0 z-[150]';
+      overlay.innerHTML = `
+        <div id="tourHole" style="position:fixed;left:50%;top:50%;width:0;height:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,23,42,0.68);outline:3px solid #fb923c;transition:all 0.22s ease;pointer-events:none;"></div>
+        <div id="tourCard" class="fixed bg-white rounded-2xl shadow-2xl border border-orange-200 p-4 w-[min(360px,calc(100vw-24px))]"></div>
+      `;
+      document.body.appendChild(overlay);
+      renderTourStep(0);
+    }
+
+    function closeTour() {
+      const overlay = document.getElementById('spotlightTourOverlay');
+      if (overlay) overlay.remove();
+    }
+
+    function advanceTourStep() {
+      const steps = getTourSteps();
+      if (tourStepIndex >= steps.length - 1) {
+        closeTour();
+      } else {
+        renderTourStep(tourStepIndex + 1);
+      }
+    }
+
+    function renderTourStep(idx) {
+      const steps = getTourSteps();
+      tourStepIndex = Math.max(0, Math.min(steps.length - 1, idx));
+      const step = steps[tourStepIndex];
+      const isLast = tourStepIndex === steps.length - 1;
+      const card = document.getElementById('tourCard');
+      if (!card) return;
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Hướng dẫn Spotlight It</div>
+            <h3 class="text-sm font-bold text-slate-900">${step.title}</h3>
+          </div>
+          <button onclick="closeTour()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="Đóng (ESC)">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mt-2">${step.desc}</p>
+        <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-100">
+          <span class="text-[11px] font-semibold text-slate-400">Bước ${tourStepIndex + 1}/${steps.length} • Enter / ← →</span>
+          <div class="flex items-center gap-2">
+            <button onclick="renderTourStep(${tourStepIndex - 1})" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer ${tourStepIndex === 0 ? 'opacity-40 pointer-events-none' : ''}">
+              Trước
+            </button>
+            <button onclick="${isLast ? 'closeTour()' : `renderTourStep(${tourStepIndex + 1})`}" class="px-3.5 py-1 rounded-lg bg-[#f97316] hover:bg-[#ea580c] text-white text-xs font-semibold cursor-pointer">
+              ${isLast ? 'Hoàn tất' : 'Tiếp'}
+            </button>
+          </div>
+        </div>
+      `;
+      setTimeout(positionTourStep, 30);
+    }
+
+    function positionTourStep() {
+      const overlay = document.getElementById('spotlightTourOverlay');
+      if (!overlay) return;
+      const step = getTourSteps()[tourStepIndex];
+      const hole = document.getElementById('tourHole');
+      const card = document.getElementById('tourCard');
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let rect = null;
+      try {
+        const el = step.target ? step.target() : null;
+        if (el) rect = el.getBoundingClientRect();
+      } catch (_) {
+        rect = null;
+      }
+
+      const pw = card.offsetWidth || 340;
+      const ph = card.offsetHeight || 170;
+      const gap = 14;
+      const pad = 5;
+      let left, top;
+
+      if (rect && rect.width > 2 && rect.height > 2) {
+        hole.style.left = `${rect.left - pad}px`;
+        hole.style.top = `${rect.top - pad}px`;
+        hole.style.width = `${rect.width + pad * 2}px`;
+        hole.style.height = `${rect.height + pad * 2}px`;
+
+        if (rect.right + gap + pw <= vw - 10) {
+          left = rect.right + gap + pad;
+          top = rect.top;
+        } else if (rect.left - gap - pw >= 10) {
+          left = rect.left - gap - pw - pad;
+          top = rect.top;
+        } else if (rect.bottom + gap + ph <= vh - 10) {
+          left = rect.left;
+          top = rect.bottom + gap + pad;
+        } else {
+          left = rect.left;
+          top = rect.top - gap - ph - pad;
+        }
+      } else {
+        hole.style.left = '50%';
+        hole.style.top = '50%';
+        hole.style.width = '0px';
+        hole.style.height = '0px';
+        left = (vw - pw) / 2;
+        top = (vh - ph) / 2;
+      }
+
+      card.style.left = `${Math.max(10, Math.min(vw - pw - 10, left))}px`;
+      card.style.top = `${Math.max(10, Math.min(vh - ph - 10, top))}px`;
+    }
+
+    // =========================================================================
+    // PHÍM TẮT & TIỆN ÍCH
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (isTourOpen()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTour();
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          advanceTourStep();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          renderTourStep(tourStepIndex - 1);
+        }
+        return;
+      }
+
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCurrentImage();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoAction();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        copyImageToClipboard();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        deleteSelectedObject();
+      } else {
+        const keyMap = {
+          s: 'spotlight',
+          v: 'select',
+          a: 'arrow',
+          t: 'text',
+          c: 'callout',
+          r: 'box',
+          n: 'step',
+          m: 'blur'
+        };
+        const mapped = keyMap[e.key.toLowerCase()];
+        if (mapped) setActiveTool(mapped);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      banner.textContent = msg;
+      banner.style.opacity = '1';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.style.opacity = '0';
+      }, 2400);
+    }
+
+    // Khởi tạo
+    initTimeFilterControls();
+    syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+    initDatabase();
+  </script>
+</body>
+</html>
