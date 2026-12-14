@@ -449,6 +449,36 @@
 
     <!-- CỘT PHẢI: THÔNG SỐ SPOTLIGHT & ĐỐI TƯỢNG -->
     <aside id="propertiesPanel" class="w-[276px] shrink-0 bg-[#f8f9fa] border-l border-[#dadce0] flex flex-col min-h-0 overflow-y-auto">
+      <!-- Thẻ lớp đang chọn (hiện khi chọn 1 đối tượng trên canvas) -->
+      <div id="selectedLayerCard" class="hidden p-2.5 border-b border-orange-200 bg-orange-50/90 space-y-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <span id="selectedLayerTitle" class="text-[11px] font-bold text-orange-900 truncate">Đang chọn: Spotlight</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnAddAnotherSpotlight" onclick="setActiveTool('spotlight')" class="hidden px-2 py-0.5 rounded bg-[#f97316] hover:bg-[#ea580c] text-white text-[10.5px] font-semibold cursor-pointer" title="Khoanh thêm vùng Spotlight mới (Phím S)">
+              + Thêm vùng
+            </button>
+            <button onclick="deleteSelectedObject()" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[10.5px] font-semibold cursor-pointer" title="Xóa đối tượng đang chọn (Delete)">
+              <i class="fa-regular fa-trash-can mr-0.5"></i> Xóa
+            </button>
+            <button onclick="deselectObject()" class="px-1.5 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[10.5px] font-medium cursor-pointer" title="Bỏ chọn (Esc)">
+              Xong
+            </button>
+          </div>
+        </div>
+        <div id="selectedLayerSizeRow" class="hidden grid grid-cols-2 gap-1.5 text-[11px]">
+          <label class="flex items-center gap-1 bg-white border border-orange-200 rounded px-1.5 py-0.5">
+            <span class="text-slate-500 font-semibold">Rộng</span>
+            <input type="number" id="selectedWidthInput" min="12" step="1" onchange="onSelectedSizeInputChange()" class="w-full text-right font-mono text-slate-800 outline-none bg-transparent" />
+            <span class="text-[10px] text-slate-400">px</span>
+          </label>
+          <label class="flex items-center gap-1 bg-white border border-orange-200 rounded px-1.5 py-0.5">
+            <span class="text-slate-500 font-semibold">Cao</span>
+            <input type="number" id="selectedHeightInput" min="12" step="1" onchange="onSelectedSizeInputChange()" class="w-full text-right font-mono text-slate-800 outline-none bg-transparent" />
+            <span class="text-[10px] text-slate-400">px</span>
+          </label>
+        </div>
+      </div>
+
       <div class="p-3 border-b border-[#dadce0] bg-white space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -608,6 +638,9 @@
     let db = null;
 
     let baseImage = null;
+    let rawImage = null;
+    let rawPngBlob = null;
+    let originalSavedForBaseName = null;
     let currentEditBaseName = null;
     let currentEditDateStr = null;
     let currentCaptureTime = null; // 'HH:mm:ss'
@@ -1012,8 +1045,29 @@
         await pngWriter.write(pngBlob);
         await pngWriter.close();
 
-        // File JSON gọn nhẹ chứa lớp vẽ & thông tin tra cứu (ảnh gốc nằm sẵn ở file .png cùng tên)
+        // Lưu ảnh gốc nguyên bản vào thư mục ẩn _originals để có thể xóa/sửa/tạo lại Spotlight không phá hủy nền
+        if (rawImage && originalSavedForBaseName !== baseName) {
+          if (!rawPngBlob) {
+            rawPngBlob = await imageToPngBlob(rawImage);
+          }
+          if (rawPngBlob) {
+            const origDir = await dayDir.getDirectoryHandle('_originals', { create: true });
+            const origHandle = await origDir.getFileHandle(`${baseName}.png`, { create: true });
+            const origWriter = await origHandle.createWritable();
+            await origWriter.write(rawPngBlob);
+            await origWriter.close();
+            originalSavedForBaseName = baseName;
+          }
+        }
+
+        const firstSpot = objects.find((o) => o.type === 'spotlight');
+        const backdropDim = firstSpot ? (firstSpot.dim ?? spotlightDefaults.dim) : spotlightDefaults.dim;
+        const backdropBlur = firstSpot ? (firstSpot.blur ?? spotlightDefaults.blur) : spotlightDefaults.blur;
+
+        // File JSON gọn nhẹ chứa lớp vẽ & thông tin tra cứu (ảnh gốc nằm trong _originals/)
         const projectData = {
+          version: 2,
+          hasOriginal: true,
           id: `${dateStr}/${baseName}`,
           dateStr,
           captureTime,
@@ -1022,6 +1076,7 @@
           album: selectedAlbum,
           notes,
           updatedAt: Date.now(),
+          spotlightBackdrop: { dim: backdropDim, blur: backdropBlur },
           objects
         };
 
@@ -1208,6 +1263,87 @@
       };
     }
 
+    function imageToPngBlob(img) {
+      return new Promise((resolve) => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const cctx = c.getContext('2d');
+        cctx.drawImage(img, 0, 0);
+        c.toBlob(resolve, 'image/png');
+      });
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function recoverLegacyBaseImage(flattenedImg, projectData) {
+      if (!projectData || projectData.hasOriginal || !Array.isArray(projectData.objects)) {
+        return { img: flattenedImg, recovered: false };
+      }
+      const legacySpots = projectData.objects.filter((o) => o.type === 'spotlight');
+      if (legacySpots.length === 0) {
+        return { img: flattenedImg, recovered: false };
+      }
+      const dimAlpha = Math.max(0, Math.min(0.95, (legacySpots[0].dim ?? 15) / 100));
+      if (dimAlpha <= 0.005) {
+        return { img: flattenedImg, recovered: false };
+      }
+
+      const w = flattenedImg.width;
+      const h = flattenedImg.height;
+      const recCanvas = document.createElement('canvas');
+      recCanvas.width = w;
+      recCanvas.height = h;
+      const rctx = recCanvas.getContext('2d');
+      rctx.drawImage(flattenedImg, 0, 0, w, h);
+
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      const mctx = maskCanvas.getContext('2d');
+      mctx.fillStyle = '#000000';
+      mctx.fillRect(0, 0, w, h);
+      mctx.fillStyle = '#ffffff';
+      legacySpots.forEach((sp) => {
+        const { x: sx, y: sy, w: sw, h: sh } = getNormalizedRect(sp);
+        if (sw >= 2 && sh >= 2) {
+          buildRoundedRectPath(mctx, sx, sy, sw, sh, sp.radius ?? 8);
+          mctx.fill();
+        }
+      });
+
+      const imgData = rctx.getImageData(0, 0, w, h);
+      const maskData = mctx.getImageData(0, 0, w, h).data;
+      const px = imgData.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const m = maskData[i] / 255;
+        const denom = Math.max(0.05, 1 - dimAlpha * (1 - m));
+        if (denom < 0.999) {
+          const gain = 1 / denom;
+          px[i] = Math.min(255, Math.round(px[i] * gain));
+          px[i + 1] = Math.min(255, Math.round(px[i + 1] * gain));
+          px[i + 2] = Math.min(255, Math.round(px[i + 2] * gain));
+        }
+      }
+      rctx.putImageData(imgData, 0, 0);
+
+      const blob = await new Promise((resolve) => recCanvas.toBlob(resolve, 'image/png'));
+      const url = URL.createObjectURL(blob);
+      try {
+        const recoveredImg = await loadImageElement(url);
+        return { img: recoveredImg, recovered: true, blob };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
     async function openArchivedPhoto(dateStr, baseName, fallbackTime = '') {
       commitInlineText();
       if (!rootDirHandle) {
@@ -1223,51 +1359,93 @@
           projectData = JSON.parse(await jf.text());
         } catch (_) {}
 
-        const ph = await dayDir.getFileHandle(`${baseName}.png`);
-        const pf = await ph.getFile();
-        const objectUrl = URL.createObjectURL(pf);
+        let loadedFromOriginal = false;
+        let sourceBlob = null;
+        try {
+          const origDir = await dayDir.getDirectoryHandle('_originals', { create: false });
+          const oh = await origDir.getFileHandle(`${baseName}.png`);
+          sourceBlob = await oh.getFile();
+          loadedFromOriginal = true;
+        } catch (_) {
+          const ph = await dayDir.getFileHandle(`${baseName}.png`);
+          sourceBlob = await ph.getFile();
+        }
 
-        const img = new Image();
-        img.onload = () => {
-          baseImage = img;
-          canvas.width = img.width;
-          canvas.height = img.height;
-          currentEditBaseName = baseName;
-          currentEditDateStr = dateStr;
+        const objectUrl = URL.createObjectURL(sourceBlob);
+        let img = await loadImageElement(objectUrl);
+        URL.revokeObjectURL(objectUrl);
 
-          const parsedTime = projectData?.captureTime || fallbackTime || formatTimeFromPrefix(baseName) || '';
-          currentCaptureTime = parsedTime;
-          updateCaptureTimeBadge(dateStr, parsedTime);
-
-          if (projectData && Array.isArray(projectData.objects)) {
-            objects = JSON.parse(JSON.stringify(projectData.objects));
-            document.getElementById('imageTitleInput').value = projectData.title || baseName;
-            document.getElementById('imageNotesInput').value = projectData.notes || '';
-            if (projectData.album && !albums.includes(projectData.album)) {
-              albums.push(projectData.album);
-              saveAlbumsState();
-              renderAlbumSelects();
-            }
-            document.getElementById('currentImageAlbumSelect').value = projectData.album || '';
-          } else {
-            objects = [];
-            document.getElementById('imageTitleInput').value = baseName;
-            document.getElementById('imageNotesInput').value = '';
-            document.getElementById('currentImageAlbumSelect').value = '';
+        let recoveredLegacy = false;
+        let cachedRawBlob = loadedFromOriginal ? sourceBlob : null;
+        if (!loadedFromOriginal) {
+          const rec = await recoverLegacyBaseImage(img, projectData);
+          if (rec.recovered) {
+            img = rec.img;
+            cachedRawBlob = rec.blob || null;
+            recoveredLegacy = true;
           }
+        }
 
-          selectedId = null;
-          historyStack = [];
-          spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
-          syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+        rawImage = img;
+        baseImage = img;
+        rawPngBlob = cachedRawBlob;
+        originalSavedForBaseName = loadedFromOriginal ? baseName : null;
 
-          showCanvasReady();
-          applyViewportFitScale();
-          renderCanvas();
-          URL.revokeObjectURL(objectUrl);
+        canvas.width = img.width;
+        canvas.height = img.height;
+        currentEditBaseName = baseName;
+        currentEditDateStr = dateStr;
+
+        const parsedTime = projectData?.captureTime || fallbackTime || formatTimeFromPrefix(baseName) || '';
+        currentCaptureTime = parsedTime;
+        updateCaptureTimeBadge(dateStr, parsedTime);
+
+        if (projectData && Array.isArray(projectData.objects)) {
+          objects = JSON.parse(JSON.stringify(projectData.objects));
+          document.getElementById('imageTitleInput').value = projectData.title || baseName;
+          document.getElementById('imageNotesInput').value = projectData.notes || '';
+          if (projectData.album && !albums.includes(projectData.album)) {
+            albums.push(projectData.album);
+            saveAlbumsState();
+            renderAlbumSelects();
+          }
+          document.getElementById('currentImageAlbumSelect').value = projectData.album || '';
+        } else {
+          objects = [];
+          document.getElementById('imageTitleInput').value = baseName;
+          document.getElementById('imageNotesInput').value = '';
+          document.getElementById('currentImageAlbumSelect').value = '';
+        }
+
+        selectedId = null;
+        historyStack = [];
+
+        const firstSpot = objects.find((o) => o.type === 'spotlight');
+        const backdrop = projectData?.spotlightBackdrop;
+        if (firstSpot) {
+          spotlightDefaults = {
+            ...DEFAULT_SPOTLIGHT,
+            fit: spotlightDefaults.fit,
+            dim: backdrop?.dim ?? firstSpot.dim ?? DEFAULT_SPOTLIGHT.dim,
+            blur: backdrop?.blur ?? firstSpot.blur ?? DEFAULT_SPOTLIGHT.blur,
+            radius: firstSpot.radius ?? DEFAULT_SPOTLIGHT.radius,
+            shadow: Boolean(firstSpot.shadow),
+            borderEnabled: Boolean(firstSpot.borderEnabled)
+          };
+        } else {
+          spotlightDefaults = { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit };
+        }
+        syncSpotlightControlsToUI(spotlightDefaults);
+        updateSelectedLayerUI();
+
+        showCanvasReady();
+        applyViewportFitScale();
+        renderCanvas();
+        if (recoveredLegacy) {
+          showToast(`Đã mở ảnh & khôi phục độ sáng nền để chỉnh sửa Spotlight (${dateStr})`);
+        } else {
           showToast(`Đã mở ảnh ${dateStr} ${parsedTime}`);
-        };
-        img.src = objectUrl;
+        }
       } catch (err) {
         showToast('Không thể mở ảnh: ' + err.message);
       }
@@ -1353,7 +1531,10 @@
       const dataUrl = await blobToDataUrl(blob);
       const img = new Image();
       img.onload = () => {
+        rawImage = img;
         baseImage = img;
+        rawPngBlob = null;
+        originalSavedForBaseName = null;
         canvas.width = img.width;
         canvas.height = img.height;
         objects = [];
@@ -1364,8 +1545,9 @@
         currentCaptureTime = getCurrentTimeString();
         updateCaptureTimeBadge(currentEditDateStr, currentCaptureTime);
 
-        spotlightDefaults = { ...DEFAULT_SPOTLIGHT };
-        syncSpotlightControlsToUI(DEFAULT_SPOTLIGHT);
+        spotlightDefaults = { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit };
+        syncSpotlightControlsToUI(spotlightDefaults);
+        updateSelectedLayerUI();
         document.getElementById('imageTitleInput').value = '';
         document.getElementById('imageNotesInput').value = '';
         document.getElementById('currentImageAlbumSelect').value = albums.includes(defaultAlbum) ? defaultAlbum : '';
@@ -1419,10 +1601,19 @@
 
       if (tool === 'spotlight') {
         selectedId = null;
-        spotlightDefaults = { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit };
+        // Giữ nguyên thông số nền & kiểu Spotlight hiện tại để các Spotlight tiếp theo có cùng độ sáng/mờ/bo góc
+        const firstSpot = objects.find((o) => o.type === 'spotlight');
+        if (firstSpot) {
+          spotlightDefaults.dim = firstSpot.dim ?? spotlightDefaults.dim;
+          spotlightDefaults.blur = firstSpot.blur ?? spotlightDefaults.blur;
+        }
+        spotlightDefaults.zoom = 100;
+        spotlightDefaults.horiz = 0;
+        spotlightDefaults.vert = 0;
         syncSpotlightControlsToUI(spotlightDefaults);
       }
 
+      updateSelectedLayerUI();
       canvas.style.cursor = tool === 'select' ? 'default' : (tool === 'text' ? 'text' : 'crosshair');
       renderCanvas();
     }
@@ -1449,10 +1640,11 @@
       if (sel) {
         pushHistory();
         sel.shadow = !sel.shadow;
+        spotlightDefaults.shadow = sel.shadow;
         syncSpotlightControlsToUI({
           zoom: sel.zoom ?? 100,
-          dim: sel.dim ?? 15,
-          blur: sel.blur ?? 1,
+          dim: sel.dim ?? spotlightDefaults.dim,
+          blur: sel.blur ?? spotlightDefaults.blur,
           radius: sel.radius ?? 8,
           shadow: sel.shadow,
           fit: spotlightDefaults.fit,
@@ -1469,7 +1661,11 @@
 
     function toggleFitSwitch() {
       spotlightDefaults.fit = !spotlightDefaults.fit;
-      syncSpotlightControlsToUI();
+      const fitTrack = document.getElementById('spotFitSwitch');
+      const fitLabel = document.getElementById('spotFitLabel');
+      fitTrack.classList.toggle('active', Boolean(spotlightDefaults.fit));
+      fitLabel.textContent = spotlightDefaults.fit ? 'Bật' : 'Tắt';
+      fitLabel.className = spotlightDefaults.fit ? 'text-[11px] font-semibold text-[#1a73e8]' : 'text-[11px] font-semibold text-slate-500';
       applyViewportFitScale();
     }
 
@@ -1478,10 +1674,11 @@
       if (sel) {
         pushHistory();
         sel.borderEnabled = !sel.borderEnabled;
+        spotlightDefaults.borderEnabled = sel.borderEnabled;
         syncSpotlightControlsToUI({
           zoom: sel.zoom ?? 100,
-          dim: sel.dim ?? 15,
-          blur: sel.blur ?? 1,
+          dim: sel.dim ?? spotlightDefaults.dim,
+          blur: sel.blur ?? spotlightDefaults.blur,
           radius: sel.radius ?? 8,
           shadow: Boolean(sel.shadow),
           fit: spotlightDefaults.fit,
@@ -1504,8 +1701,12 @@
       if (sel) {
         pushHistory();
         Object.assign(sel, { ...DEFAULT_SPOTLIGHT });
-        renderCanvas();
       }
+      objects.filter((o) => o.type === 'spotlight').forEach((sp) => {
+        sp.dim = DEFAULT_SPOTLIGHT.dim;
+        sp.blur = DEFAULT_SPOTLIGHT.blur;
+      });
+      renderCanvas();
       showToast('Đã đặt lại thông số Spotlight mặc định');
     }
 
@@ -1564,11 +1765,18 @@
       syncSpotlightControlsToUI(updated);
       applyViewportFitScale();
 
+      // Làm tối & Làm mờ là thông số nền chung cho tất cả Spotlight trên cùng 1 ảnh
+      spotlightDefaults = { ...updated };
+      objects.filter((o) => o.type === 'spotlight').forEach((sp) => {
+        sp.dim = updated.dim;
+        sp.blur = updated.blur;
+      });
+
       if (sel) {
         Object.assign(sel, updated);
         renderCanvas();
-      } else {
-        spotlightDefaults = { ...updated };
+      } else if (objects.some((o) => o.type === 'spotlight')) {
+        renderCanvas();
       }
     }
 
@@ -1613,16 +1821,102 @@
       if (historyStack.length === 0) return;
       objects = JSON.parse(historyStack.pop());
       selectedId = null;
+      const firstSpot = objects.find((o) => o.type === 'spotlight');
+      if (firstSpot) {
+        spotlightDefaults.dim = firstSpot.dim ?? spotlightDefaults.dim;
+        spotlightDefaults.blur = firstSpot.blur ?? spotlightDefaults.blur;
+        syncSpotlightControlsToUI(spotlightDefaults);
+      }
+      updateSelectedLayerUI();
       renderCanvas();
       showToast('Đã hoàn tác');
     }
 
     function deleteSelectedObject() {
-      if (!selectedId) return;
+      if (!selectedId) {
+        showToast('Hãy bấm vào một lớp (Spotlight, Khung, Mũi tên...) để chọn trước khi xóa.');
+        return;
+      }
       pushHistory();
+      const target = objects.find((o) => o.id === selectedId);
       objects = objects.filter((o) => o.id !== selectedId);
       selectedId = null;
+      updateSelectedLayerUI();
       renderCanvas();
+      if (target && target.type === 'spotlight') {
+        showToast('Đã xóa vùng Spotlight');
+      } else {
+        showToast('Đã xóa lớp đang chọn');
+      }
+    }
+
+    function deselectObject() {
+      if (!selectedId) return;
+      selectedId = null;
+      updateSelectedLayerUI();
+      renderCanvas();
+    }
+
+    function updateSelectedLayerUI() {
+      const card = document.getElementById('selectedLayerCard');
+      const titleEl = document.getElementById('selectedLayerTitle');
+      const sizeRow = document.getElementById('selectedLayerSizeRow');
+      const wInput = document.getElementById('selectedWidthInput');
+      const hInput = document.getElementById('selectedHeightInput');
+      if (!card) return;
+
+      const sel = objects.find((o) => o.id === selectedId);
+      if (!sel) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const typeNames = {
+        spotlight: 'Spotlight',
+        box: 'Khung viền',
+        arrow: 'Mũi tên',
+        text: 'Ghi chú',
+        callout: 'Khung lời',
+        step: `Số thứ tự #${sel.num || ''}`,
+        blur: 'Che mờ'
+      };
+      let label = typeNames[sel.type] || sel.type;
+      if (sel.type === 'spotlight') {
+        const spotIndex = objects.filter((o) => o.type === 'spotlight').findIndex((o) => o.id === sel.id) + 1;
+        label = `Spotlight #${spotIndex}`;
+      }
+      titleEl.textContent = `Đang chọn: ${label}`;
+
+      const addSpotBtn = document.getElementById('btnAddAnotherSpotlight');
+      if (addSpotBtn) {
+        addSpotBtn.classList.toggle('hidden', sel.type !== 'spotlight');
+      }
+
+      if (isResizableType(sel.type)) {
+        const { w, h } = getNormalizedRect(sel);
+        wInput.value = Math.round(w);
+        hInput.value = Math.round(h);
+        sizeRow.classList.remove('hidden');
+      } else {
+        sizeRow.classList.add('hidden');
+      }
+
+      card.classList.remove('hidden');
+    }
+
+    function onSelectedSizeInputChange() {
+      const sel = objects.find((o) => o.id === selectedId);
+      if (!sel || !isResizableType(sel.type)) return;
+      const newW = Math.max(12, parseInt(document.getElementById('selectedWidthInput').value, 10) || 12);
+      const newH = Math.max(12, parseInt(document.getElementById('selectedHeightInput').value, 10) || 12);
+      pushHistory();
+      const norm = getNormalizedRect(sel);
+      sel.x = norm.x;
+      sel.y = norm.y;
+      sel.w = newW;
+      sel.h = newH;
+      renderCanvas();
+      updateSelectedLayerUI();
     }
 
     // =========================================================================
@@ -1734,10 +2028,14 @@
       ];
     }
 
+    function getCanvasInvScale() {
+      const rect = canvas.getBoundingClientRect();
+      return rect.width > 0 ? (canvas.width / rect.width) : 1;
+    }
+
     function hitTestResizeHandle(px, py, o) {
       if (!o || !isResizableType(o.type)) return null;
-      const rect = canvas.getBoundingClientRect();
-      const hitRadius = Math.max(10, 10 * (canvas.width / Math.max(1, rect.width)));
+      const hitRadius = Math.max(10, 12 * getCanvasInvScale());
       const handles = getResizeHandles(o);
       return handles.find((h) => Math.abs(px - h.x) <= hitRadius && Math.abs(py - h.y) <= hitRadius) || null;
     }
@@ -1787,8 +2085,8 @@
           if (hit.type === 'spotlight') {
             syncSpotlightControlsToUI({
               zoom: hit.zoom ?? 100,
-              dim: hit.dim ?? 15,
-              blur: hit.blur ?? 1,
+              dim: hit.dim ?? spotlightDefaults.dim,
+              blur: hit.blur ?? spotlightDefaults.blur,
               radius: hit.radius ?? 8,
               shadow: Boolean(hit.shadow),
               fit: spotlightDefaults.fit,
@@ -1804,6 +2102,7 @@
             document.getElementById('fontSizeVal').textContent = `${currentFontSize}px`;
           }
         }
+        updateSelectedLayerUI();
         renderCanvas();
         return;
       }
@@ -1821,6 +2120,7 @@
         };
         objects.push(stepObj);
         selectedId = stepObj.id;
+        updateSelectedLayerUI();
         renderCanvas();
         return;
       }
@@ -1835,10 +2135,17 @@
       startX = pt.x;
       startY = pt.y;
 
-      const spotInit = activeTool === 'spotlight'
-        ? { ...DEFAULT_SPOTLIGHT, fit: spotlightDefaults.fit, borderEnabled: spotlightDefaults.borderEnabled }
-        : {};
+      let spotInit = {};
       if (activeTool === 'spotlight') {
+        const firstSpot = objects.find((o) => o.type === 'spotlight');
+        spotInit = {
+          ...spotlightDefaults,
+          zoom: 100,
+          horiz: 0,
+          vert: 0,
+          dim: firstSpot ? (firstSpot.dim ?? spotlightDefaults.dim) : spotlightDefaults.dim,
+          blur: firstSpot ? (firstSpot.blur ?? spotlightDefaults.blur) : spotlightDefaults.blur
+        };
         spotlightDefaults = { ...spotInit };
         syncSpotlightControlsToUI(spotInit);
       }
@@ -1902,6 +2209,7 @@
         sel.y = y;
         sel.w = w;
         sel.h = h;
+        updateSelectedLayerUI();
         renderCanvas();
         return;
       }
@@ -1925,6 +2233,7 @@
       if (activeHandle) {
         activeHandle = null;
         origRect = null;
+        updateSelectedLayerUI();
         renderCanvas();
       }
       if (isDrawing) {
@@ -1940,6 +2249,23 @@
             cur.h = Math.abs(cur.h);
           }
         }
+
+        // Hủy bỏ các nét bấm nhầm quá nhỏ (< 6px) để tránh tạo lớp rỗng làm sai lệch Spotlight
+        const isTooSmall = cur && (
+          cur.type === 'arrow'
+            ? Math.hypot(cur.w, cur.h) < 6
+            : (Math.abs(cur.w) < 6 || Math.abs(cur.h) < 6)
+        );
+        if (isTooSmall) {
+          objects.pop();
+          if (historyStack.length > 0) historyStack.pop();
+          selectedId = null;
+          updateSelectedLayerUI();
+          renderCanvas();
+          isDragging = false;
+          return;
+        }
+
         if (cur && cur.type === 'callout') {
           const entered = prompt('Nhập nội dung trong khung lời:', 'Chú thích');
           if (entered !== null && entered.trim() !== '') {
@@ -1949,6 +2275,7 @@
         if (cur && (cur.type === 'spotlight' || cur.type === 'box' || cur.type === 'blur' || cur.type === 'callout')) {
           setActiveTool('select');
           selectedId = cur.id;
+          updateSelectedLayerUI();
         }
         renderCanvas();
       }
@@ -2238,10 +2565,14 @@
     }
 
     function drawSelectionOverlay(o) {
+      const invScale = getCanvasInvScale();
+      const handleSize = Math.max(8, 10 * invScale);
+      const halfHandle = handleSize / 2;
+
       ctx.save();
       ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 3]);
+      ctx.lineWidth = Math.max(1.5, 1.75 * invScale);
+      ctx.setLineDash([5 * invScale, 3 * invScale]);
 
       if (o.type === 'step') {
         ctx.strokeRect(o.x - 19, o.y - 19, 38, 38);
@@ -2260,9 +2591,9 @@
           handles.forEach((hd) => {
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#f97316';
-            ctx.lineWidth = 2;
-            ctx.fillRect(hd.x - 5, hd.y - 5, 10, 10);
-            ctx.strokeRect(hd.x - 5, hd.y - 5, 10, 10);
+            ctx.lineWidth = Math.max(1.5, 2 * invScale);
+            ctx.fillRect(hd.x - halfHandle, hd.y - halfHandle, handleSize, handleSize);
+            ctx.strokeRect(hd.x - halfHandle, hd.y - halfHandle, handleSize, handleSize);
           });
         }
       }
@@ -2499,8 +2830,12 @@
         return;
       }
 
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const activeEl = document.activeElement;
+      const tag = activeEl && activeEl.tagName;
+      const inputType = (activeEl && activeEl.type) ? activeEl.type.toLowerCase() : '';
+      const isTextTyping = tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable) ||
+        (tag === 'INPUT' && !['range', 'checkbox', 'radio', 'color', 'button'].includes(inputType));
+      if (isTextTyping) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -2511,7 +2846,10 @@
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
         e.preventDefault();
         copyImageToClipboard();
+      } else if (e.key === 'Escape') {
+        deselectObject();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
         deleteSelectedObject();
       } else {
         const keyMap = {
