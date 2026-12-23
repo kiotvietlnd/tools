@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo đánh giá cuối năm 2026 · Nguyễn Lê Nhật Vi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e7,#16130f);--ink:light-dark(#2b2520,#efe7db);--mute:light-dark(#71675c,#a99d8e);--line:light-dark(#e4d9c9,#2f2922);--hl:light-dark(#f8cdb7,#5a2f1d);--org:#e8825a;--org2:#f09a73;--navy:#0e1c31;--navy2:#13253f;--nl:#2a3d5a;--nt:#e6ecf5;--nm:#8fa2bd;--serif:Lora,"Noto Serif","Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+main{max-width:680px;margin:0 auto;padding:72px 20px 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:6px 0 14px}
+h2{font-size:clamp(26px,4vw,32px);line-height:1.15;margin:4px 0 10px}
+h3{font-size:20px;line-height:1.3;margin:30px 0 8px}
+p{margin:0 0 14px}
+.tip{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--org);text-transform:uppercase}
+.lede{color:var(--mute);font-size:17.5px}
+mark{color:inherit;font-weight:600;background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 88%/100% .55em;padding:0 2px;transition:background-size 1s ease .3s}
+.js .rv mark{background-size:0 .55em}.js .rv.in mark{background-size:100% .55em}
+code{font-size:.9em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+section{padding-top:56px;margin-top:40px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--org);transform-origin:0 50%;transform:scaleX(0);z-index:30}
+.toc-btn{position:fixed;top:12px;left:12px;z-index:20;display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+button:focus-visible,.toc a:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.toc{position:fixed;top:60px;left:12px;z-index:20;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none}
+.toc.open{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+.toc a{display:block;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.toc a small{display:block;color:var(--org);font-size:11px;font-weight:600;letter-spacing:.12em}
+.toc a:hover,.toc a.on{background:color-mix(in srgb,var(--org) 12%,transparent)}
+.fig{margin:26px -110px;background:var(--navy);color:var(--nt);border-radius:16px;padding:26px;box-shadow:0 14px 40px rgba(14,28,49,.25)}
+.fig-t{font-weight:700;font-size:15px;color:var(--nm);margin-bottom:14px}
+.cap{font-size:13px;color:var(--nm);margin-top:12px}
+.demo{border-radius:12px;overflow:hidden;border:1px solid var(--nl);background:var(--navy2);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.dbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--nl);font-size:12.5px;color:var(--nm)}
+.dbar i{width:9px;height:9px;border-radius:50%;background:#6d7f9b;flex:none}
+.url{flex:1;margin:0 8px;background:#0b1626;border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b8c5d8}
+.dbar button{flex:none;min-height:30px;min-width:30px;border-radius:6px;border:1px solid var(--nl);background:#0b1626;color:#fff;cursor:pointer;font-size:13px}
+.screen{position:relative;aspect-ratio:16/10;overflow:hidden;background:#fff;container-type:inline-size}
+.cam{position:absolute;inset:0;transition:transform 1s cubic-bezier(.4,0,.2,1)}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .6s ease}
+.cam img.on{opacity:1}
+.cur{position:absolute;left:50%;top:60%;width:26px;height:26px;margin:-2px 0 0 -3px;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));transition:left .9s cubic-bezier(.5,0,.2,1),top .9s cubic-bezier(.5,0,.2,1),transform .12s}
+.cur.down{transform:scale(.82)}
+.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--org);background:color-mix(in srgb,var(--org) 25%,transparent);z-index:4;pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.bub{position:absolute;z-index:6;max-width:min(300px,62%);background:var(--navy);color:#fff;border:1.5px solid var(--org);border-radius:10px;padding:7px 11px;font-size:clamp(11.5px,1.9cqw,14px);line-height:1.4;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.bub.on{opacity:1;transform:none}
+.bub.l{translate:-100% 0}
+.bub small{display:block;color:var(--org2);font-size:.82em;font-weight:600}
+.hero-demo{margin:24px -110px 8px}
+.chapters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chapters span{flex:1 1 90px;font-size:12.5px;color:var(--mute);border-top:3px solid var(--line);padding-top:5px;transition:color .3s,border-color .3s;line-height:1.35}
+.chapters span.on{color:var(--ink);border-color:var(--org);font-weight:600}
+.ai{position:absolute;inset:0;background:#0b1626;color:#dbe4f0;font-size:clamp(9px,1.75cqw,14px);line-height:1.45;padding:3.5%;display:grid;grid-template-columns:1fr 1fr;gap:3%}
+.win{background:var(--navy2);border:1px solid var(--nl);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;transition:opacity .5s}
+.win h5{margin:0;padding:.6em .9em;font-size:1em;border-bottom:1px solid var(--nl);color:#b8c5d8;display:flex;justify-content:space-between;gap:.5em}
+.win h5 em{font-style:normal;color:var(--org2)}
+.wb{padding:.8em;display:flex;flex-direction:column;gap:.6em;flex:1;overflow:hidden}
+.msg{border-radius:.7em;padding:.5em .75em;max-width:92%;transition:opacity .4s}
+.msg.u{align-self:flex-end;background:#e8825a;color:#fff;min-height:2.2em}
+.msg.a{background:#1b3050;border:1px solid var(--nl)}
+.msg pre{margin:.4em 0 0;font:inherit;font-family:ui-monospace,Consolas,monospace;font-size:.88em;color:#9fd0a8;white-space:pre-wrap}
+.btnx{align-self:flex-start;border:1px solid var(--nl);background:#0b1626;color:#fff;border-radius:.5em;padding:.3em .8em;font-size:.92em;transition:opacity .4s}
+.btnx.o{background:#2da44e;border-color:#2da44e}
+.btnx.p{background:var(--org);border-color:var(--org)}
+.ed{flex:1;background:#0b1626;border:1px solid var(--nl);border-radius:.5em;padding:.6em;font-family:ui-monospace,Consolas,monospace;font-size:.88em;color:#9fd0a8;white-space:pre-wrap;overflow:hidden}
+.log{font-size:.9em;color:var(--nm)}
+.log b{color:#fff;font-weight:600}
+.toast{position:absolute;left:50%;top:6%;translate:-50% 0;background:#2da44e;color:#fff;border-radius:99px;padding:.35em 1em;font-weight:600;opacity:0;transition:opacity .3s;z-index:3}
+.toast.on{opacity:1}
+.hide{opacity:0;pointer-events:none}
+.ai .cl{position:absolute;inset:3.5%;display:grid;grid-template-columns:1.1fr 1fr;gap:3%;transition:opacity .5s}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:.45em}
+.plan li{display:flex;gap:.5em;align-items:flex-start;opacity:.35;transition:opacity .3s}
+.plan li.ok{opacity:1}
+.plan li i{flex:none;width:1.3em;height:1.3em;border-radius:50%;border:1.5px solid var(--nm);font-style:normal;font-size:.8em;display:grid;place-items:center}
+.plan li.ok i{background:#2da44e;border-color:#2da44e;color:#fff}
+.meter{height:.6em;background:#0b1626;border-radius:9em;overflow:hidden;border:1px solid var(--nl)}
+.meter b{display:block;height:100%;width:0;background:#2da44e;transition:width 1.4s ease}
+.prc{border:1px solid var(--nl);border-radius:.6em;padding:.6em;background:#0b1626}
+.prc b{color:#fff}
+.badge{display:inline-block;margin-top:.3em;border-radius:99px;padding:.1em .7em;background:#3b4f6e;color:#fff;font-size:.85em;font-weight:600;transition:background .3s}
+.badge.m{background:#8250df}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:8px}
+.ba h4{margin:0 0 10px;text-align:center;font-size:17px;font-weight:700;color:#c9d4e4}
+.ba h4.o{color:var(--org2)}
+.term,.app{border-radius:12px;border:1px solid var(--nl);background:var(--navy2);overflow:hidden}
+.app{border:2px solid var(--org)}
+.bar{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--nl);font-size:13px;color:var(--nm)}
+.bar i{width:9px;height:9px;border-radius:50%;background:#6d7f9b;display:block;flex:none}
+.bar b{margin-left:auto;color:#fff;background:var(--org);border-radius:99px;padding:1px 10px;font-weight:600}
+.term pre{margin:0;padding:14px 16px;font:14px/1.75 ui-monospace,Consolas,monospace;color:#b8c5d8;white-space:pre-wrap;overflow-wrap:anywhere}
+.term pre em{color:#7f93b0;font-style:normal}
+.term pre b{color:var(--org2);font-weight:600}
+.app ul{list-style:none;margin:0;padding:12px;display:grid;gap:7px}
+.app li{display:flex;justify-content:space-between;gap:10px;background:#1b3050;border:1px solid var(--nl);border-radius:8px;padding:7px 10px;font-size:14px}
+.app li span{color:var(--org2);font-weight:600;white-space:nowrap}
+.arrow{color:var(--org);font-size:26px;text-align:center}
+.chart{position:relative;height:330px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6em,1fr));gap:14px;margin:22px 0 6px}
+.kpi b{display:block;font-family:var(--serif);font-size:34px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mute);line-height:1.35;display:block;margin-top:4px}
+.steps{list-style:none;margin:18px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px dashed var(--line)}
+.steps time{font-family:var(--serif);font-weight:700;font-size:19px;color:var(--org);white-space:nowrap;line-height:1.3}
+.steps time small{display:block;font:500 12.5px "Be Vietnam Pro",sans-serif;color:var(--mute)}
+.steps h4{margin:0 0 4px;font-size:17px}
+.steps p{margin:0;font-size:15.5px}
+.eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.era{background:var(--navy2);border:1px solid var(--nl);border-radius:12px;padding:14px;transition:border-color .4s,transform .4s}
+.era.on{border-color:var(--org);transform:translateY(-4px)}
+.era small{display:block;color:var(--org2);font-weight:600;font-size:12.5px}
+.era b{display:block;font-size:16px;margin:2px 0 6px;color:#fff}
+.era p{font-size:13px;color:#b8c5d8;margin:0;line-height:1.5}
+.typed{min-height:16em}
+.caret{display:inline-block;width:8px;height:1.1em;background:var(--org);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ptabs,.pairs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ptabs button,.pairs button{font:600 13.5px "Be Vietnam Pro",sans-serif;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--nl);background:var(--navy2);color:#c9d4e4;cursor:pointer;transition:background .2s,transform .15s}
+.ptabs button:hover,.pairs button:hover{transform:translateY(-2px)}
+.ptabs button[aria-selected=true],.pairs button[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.vs div{border-radius:10px;padding:12px;font-size:14px;line-height:1.5;background:var(--navy2);border:1px solid var(--nl)}
+.vs div.o{border-color:var(--org)}
+.vs b{display:block;color:var(--org2);font-size:13px;margin-bottom:4px}
+.cmp{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--nl);background:#fff;--p:50%;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left}
+.cmp .after{clip-path:inset(0 0 0 var(--p))}
+.cmp .line{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:var(--org);pointer-events:none}
+.knob{position:absolute;top:50%;left:var(--p);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+.cmp .hand{position:absolute;top:50%;left:var(--p);width:26px;height:26px;margin:6px 0 0 4px;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));z-index:3}
+.cmp.sweeping .hand{opacity:1}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.lbl{position:absolute;top:10px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;pointer-events:none;white-space:nowrap}
+.lbl.l{left:10px;background:#0e1c31;color:#fff}.lbl.r{right:10px;background:var(--org);color:#fff}
+.pnote{font-size:14px;color:#c9d4e4;margin-top:12px;min-height:3em}
+.layers{display:grid;gap:0}
+.ly{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--nl);border-radius:10px;padding:12px;background:var(--navy2);transition:border-color .3s,transform .3s}
+.ly:hover{border-color:var(--org);transform:translateX(4px)}
+.ly.hot{border:2px solid var(--org)}
+.ly>b{font-size:15px}
+.ly>b small{display:block;font-weight:500;color:var(--nm);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#1b3050;border:1px solid var(--nl);border-radius:7px;padding:5px 9px;font-size:13.5px;line-height:1.3;transition:background .2s}
+.chip:hover{background:#26406a}
+.chip i{display:block;font-style:normal;color:var(--nm);font-size:12px}
+.pulse{position:relative;height:22px;margin:0 30%;border-left:2px dashed var(--nl)}
+.pulse i{position:absolute;left:-6px;top:0;width:10px;height:10px;border-radius:50%;background:var(--org);box-shadow:0 0 12px var(--org);animation:drop 1.8s linear infinite}
+@keyframes drop{from{top:-4px;opacity:0}20%{opacity:1}to{top:18px;opacity:0}}
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.loop span{background:var(--navy2);border:1px solid var(--nl);border-radius:10px;padding:10px 12px;font-size:14px;flex:1 1 120px;text-align:center;transition:border-color .3s,background .3s,color .3s,transform .3s}
+.loop span.lit{border-color:var(--org);background:#2a2030;color:#fff;transform:translateY(-4px)}
+.loop em{color:var(--org);font-style:normal;font-size:20px}
+.why{border-left:3px solid var(--org);padding:2px 0 2px 16px;margin:10px 0 4px}
+.why b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ev{font-size:13.5px;color:var(--mute);margin-top:-6px}
+.vers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.vers b{background:color-mix(in srgb,var(--org) 16%,transparent);border:1px solid color-mix(in srgb,var(--org) 45%,transparent);color:var(--ink);border-radius:6px;padding:0 8px;font-weight:600}
+ul.pts{margin:0 0 10px;padding-left:20px}
+ul.pts li{margin-bottom:4px}
+.where{font-size:13px;color:var(--mute);overflow-wrap:anywhere;margin-top:6px}
+.tool-demo{margin:12px 0 4px}
+.kb{border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:#fff;margin:12px 0 4px}
+.kb img{width:100%;height:100%;object-fit:cover;object-position:top left;transform-origin:30% 20%}
+.rv.in .kb img{animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.18) translate(-6%,-4%)}}
+.flowg{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:center}
+.col{display:grid;gap:7px}
+.col div{background:var(--navy2);border:1px solid var(--nl);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.col div i{display:block;font-style:normal;color:var(--nm);font-size:12px}
+.col.o div{border-color:var(--org)}
+.flowg .arrow{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.sp{display:grid;gap:8px}
+.sp>div{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:12px;border:1px solid var(--nl);background:var(--navy2);border-radius:10px;padding:12px;font-size:14px;line-height:1.5}
+.sp b{color:var(--org2)}
+.sp .h{background:none;border:0;padding:0 12px;color:var(--nm);font-size:12.5px;font-weight:600}
+.sp .bad{color:#f3b3a0}
+.js .sp .fix{clip-path:inset(0 100% 0 0);transition:clip-path .9s ease}
+.js .rv.in .sp .fix{clip-path:inset(0 0 0 0)}
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px -110px 18px;position:relative;padding-top:4px}
+.life::before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:3px;background:linear-gradient(90deg,var(--line),var(--org));transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s ease}
+.rv.in .life::before{transform:scaleX(1)}
+.lf{position:relative;text-align:center;padding:0 8px;opacity:0;transform:translateY(10px);transition:opacity .5s var(--d),transform .5s var(--d)}
+.rv.in .lf{opacity:1;transform:none}
+.lf .dot{display:block;width:20px;height:20px;margin:0 auto 8px;border-radius:50%;background:var(--bg);border:3px solid var(--org);position:relative;z-index:1}
+.lf.done .dot{background:var(--mute);border-color:var(--mute)}
+.lf.live .dot{background:#2da44e;border-color:#2da44e;box-shadow:0 0 0 0 rgba(45,164,78,.6);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 12px rgba(45,164,78,0)}100%{box-shadow:0 0 0 0 rgba(45,164,78,0)}}
+.lf b{display:block;font-size:14.5px;line-height:1.3}
+.lf small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:2px}
+.st{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+.st.on{background:rgba(45,164,78,.15);color:#2da44e}
+.dlabel{font-size:13.5px;font-weight:600;color:var(--org);margin:18px 0 -4px}
+@media(max-width:940px){.life{margin-left:0;margin-right:0}}
+@media(max-width:600px){.life{grid-template-columns:1fr 1fr;row-gap:16px}.life::before{display:none}}
+/* Vùng sáng: làm tối phần còn lại, viền cam quanh chỗ đang nói tới */
+.lens{position:absolute;z-index:4;left:50%;top:50%;width:20%;height:14%;transform:translate(-50%,-50%);border-radius:10px;outline:2.5px solid var(--org);outline-offset:0;box-shadow:0 0 0 200vmax rgba(8,14,26,.5),0 0 18px 2px rgba(232,130,90,.55);opacity:0;pointer-events:none;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1),width .45s,height .45s,opacity .35s}
+.lens.on{opacity:1}
+/* Đi một vòng bên trong */
+.xtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 4px;scrollbar-width:none}.xtabs::-webkit-scrollbar{display:none}
+.xtabs button{flex:none;border:1px solid var(--nl);background:#0b1626;color:var(--nm);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px;transition:background .2s,color .2s}
+.xtabs button:hover{color:#fff}
+.xtabs button[aria-selected=true]{background:var(--org);border-color:var(--org);color:#fff;font-weight:600}
+.xtabs button small{opacity:.75;margin-left:4px}
+.xinfo{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:start;padding:14px 16px;background:#0b1626;border-top:1px solid var(--nl);min-height:118px}
+.xinfo .n{width:30px;height:30px;border-radius:50%;background:var(--org);color:#fff;font-weight:700;display:grid;place-items:center;grid-row:span 2;font-size:14px}
+.xinfo b{font-size:15.5px;color:#fff;line-height:1.35}
+.xinfo p{margin:2px 0 0;font-size:14px;color:var(--nt);line-height:1.6;grid-column:2}
+.xinfo p q{color:var(--org2);font-style:italic}
+.xgo{grid-row:span 2;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid var(--org);background:transparent;color:var(--org2);border-radius:10px;padding:6px;cursor:pointer;font:600 12px/1.2 "Be Vietnam Pro",sans-serif;max-width:150px}
+.xgo img{width:132px;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-radius:6px;display:block}
+.xgo:hover{background:color-mix(in srgb,var(--org) 15%,transparent)}
+.xnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px 14px;background:#0b1626;font-size:13px;color:var(--nm)}
+.xnav button{border:1px solid var(--nl);background:var(--navy2);color:var(--nt);border-radius:8px;padding:4px 11px;min-height:32px;font:inherit;font-size:13px;cursor:pointer}
+.xnav button:hover{border-color:var(--org)}
+.xnav .crumb{flex:1;min-width:140px}
+.xnav .crumb b{color:var(--org2);font-weight:600}
+.xnav .crumb button{margin:2px 0}.xnav .crumb button[aria-current=true]{border-color:var(--org);color:var(--org2);font-weight:600}
+.xplay{width:auto!important;padding:0 10px}
+.xdots{display:flex;gap:5px}
+.xdots i{width:7px;height:7px;border-radius:50%;background:var(--nl)}
+.xdots i.on{background:var(--org)}
+.xhint{font-size:13px;color:var(--nm);margin:0 0 10px}
+
+/* Mở đầu: các giai đoạn */
+.evo{border-radius:14px;overflow:hidden;border:1px solid var(--nl);background:var(--navy);color:var(--nt);box-shadow:0 20px 50px rgba(14,28,49,.3)}
+.evo .screen{background:#fff}
+.evo-track{display:flex;overflow-x:auto;scrollbar-width:none;padding:12px 10px 0;gap:4px}.evo-track::-webkit-scrollbar{display:none}
+.evo-track button{flex:1 0 92px;position:relative;background:none;border:0;border-top:3px solid var(--nl);color:var(--nm);text-align:left;padding:8px 6px 4px;font:500 12px/1.3 "Be Vietnam Pro",sans-serif;cursor:pointer;transition:color .2s}
+.evo-track button i{position:absolute;left:0;top:-3px;height:3px;width:0;background:var(--org)}
+.evo-track button.seen i{width:100%}
+.evo-track button b{display:block;font-size:13px;color:inherit}
+.evo-track button:hover,.evo-track button.on{color:#fff}
+.evo-track button.on b{color:var(--org2)}
+.evo-note{padding:10px 20px 20px;min-height:132px}
+.evo-note h4{margin:4px 0 4px;font:700 19px/1.3 var(--serif);color:#fff}
+.evo-note h4 small{display:block;font:600 12px "Be Vietnam Pro",sans-serif;letter-spacing:.08em;color:var(--org2);text-transform:uppercase;margin-bottom:2px}
+.evo-note p{margin:0;font-size:14.5px;line-height:1.6;color:#c9d4e4}
+.evo-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.evo-in div{background:var(--navy2);border:1px solid var(--nl);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;color:#c9d4e4;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.evo-in.on div{opacity:1;transform:none}
+.evo-in b{display:block;color:var(--org2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+/* Trước và sau */
+.pairs.tabs{gap:2px;border-bottom:1px solid var(--nl);margin-bottom:16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.pairs.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--nm);min-height:40px;padding:8px 12px;white-space:nowrap;margin-bottom:-1px}
+.pairs.tabs button:hover{transform:none;color:#fff}
+.pairs.tabs button[aria-pressed=true]{background:none;color:#fff;border-bottom-color:var(--org)}
+.bav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.bav figure{margin:0}
+.bav figcaption{display:flex;align-items:baseline;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--nm);margin-bottom:8px;font-weight:600}
+.bav figcaption span{letter-spacing:0;text-transform:none;font-weight:500;color:#c9d4e4;font-size:13px}
+.bav .now figcaption{color:var(--org2)}
+.bav .shot{border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:#fff;box-shadow:0 0 0 1px var(--nl),0 10px 24px rgba(0,0,0,.25)}
+.bav .now .shot{box-shadow:0 0 0 2px var(--org),0 10px 24px rgba(0,0,0,.25)}
+.bav img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:opacity .35s}
+.bav img.fade{opacity:0}
+/* Một lỗi thật */
+.bugs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bugs li{background:var(--navy2);border:1px solid var(--nl);border-radius:12px;padding:14px 16px}
+.bugs li b{display:block;color:var(--org2);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.bugs li p{margin:0;font-size:14.5px;line-height:1.6;color:#dbe4f0}
+.bugs pre{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#0b1626;border:1px solid var(--nl);font:12.5px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfd8e6}
+.bugs pre .bad{background:rgba(255,95,95,.22);color:#ffc2c2;border-radius:3px}
+.bugs pre .ok{color:#8fe3a9}
+.clk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.clk span{background:#0b1626;border:1px solid var(--nl);border-radius:8px;padding:5px 9px;line-height:1.35}
+.clk span em{display:block;font-style:normal;font-size:11px;color:var(--nm)}
+.clk span.r{border-color:#ff6b6b}
+.clk i{color:var(--org);font-style:normal}
+/* Prompt đầy đủ */
+.pfull{max-height:460px;overflow:auto}
+/* Công cụ */
+.tw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:6px 0 12px}
+.tw div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.6;background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.tw b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--org);margin-bottom:2px}
+.vid{margin:12px -110px 4px;border-radius:12px;overflow:hidden;border:1px solid var(--nl);background:#0b1626;box-shadow:0 14px 40px rgba(14,28,49,.25)}
+.vid video{display:block;width:100%;aspect-ratio:1120/700;background:#0b1626}
+.vid .vcap{display:flex;gap:8px;align-items:center;padding:8px 12px;font-size:13px;color:var(--nm);background:var(--navy)}
+.vid .vcap b{color:#fff;font-weight:600}
+.vid .vcap i{font-style:normal;margin-left:auto;font-size:12px}
+@media(max-width:940px){.vid{margin-left:-8px;margin-right:-8px}}
+@media(max-width:600px){.bav,.bugs,.tw{grid-template-columns:1fr}.evo-note{padding:8px 14px 16px}}
+/* Đi một vòng: vùng rê chuột theo đúng phần tử thật */
+.hs{position:absolute;z-index:3;border:1.5px dashed transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0;transition:border-color .25s,background .25s}
+.screen.peek .hs,.screen:hover .hs{border-color:rgba(232,130,90,.6)}
+.hs:hover,.hs.on{border:1.5px solid var(--org);background:rgba(232,130,90,.07)}
+.hs span{position:absolute;right:4px;top:4px;background:var(--org);color:#fff;font:600 11px/1 "Be Vietnam Pro",sans-serif;padding:4px 7px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.lens{transform:none;border-radius:6px}
+.xinfo{grid-template-columns:1fr auto}
+.xinfo p{grid-column:1}
+/* Học code */
+.ladder{list-style:none;margin:0;padding:0;position:relative;counter-reset:l}
+.ladder::before{content:'';position:absolute;left:17px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--org),var(--nl))}
+.ladder li{position:relative;padding:0 0 20px 54px;counter-increment:l;opacity:.45;transition:opacity .5s}
+.ladder li.on,.ladder li.seen{opacity:1}
+.ladder li::before{content:counter(l);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--navy2);border:2px solid var(--nl);color:var(--nm);font-weight:700;transition:all .4s}
+.ladder li.on::before,.ladder li.seen::before{background:var(--org);border-color:var(--org);color:#fff}
+.ladder li.on::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--org) 25%,transparent)}
+.ladder b{display:block;color:#fff;font-size:16px;line-height:1.35;padding-top:6px}
+.ladder p{margin:4px 0 6px;font-size:14.5px;line-height:1.6;color:var(--nt)}
+.ladder .ev{display:flex;flex-wrap:wrap;gap:5px}
+.ladder .ev code{background:#0b1626;color:var(--org2);border:1px solid var(--nl);font-size:12px}
+.cmsg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmsg h4{margin:0 0 8px;font-size:14px;color:var(--nm);font-weight:600}
+.cmsg h4.o{color:var(--org2)}
+.cmsg ul{list-style:none;margin:0;padding:0;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+.cmsg li{padding:6px 9px;border-radius:6px;background:#0b1626;border:1px solid var(--nl);margin-bottom:6px;opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s}
+.cmsg .o li{border-color:color-mix(in srgb,var(--org) 45%,var(--nl));transform:translateX(8px)}
+.rv.in .cmsg li{opacity:1;transform:none}
+.cmsg li small{display:block;color:var(--nm);font-size:11px}
+.cx{position:absolute;inset:0;display:grid;grid-template-columns:1.25fr 1fr;gap:3%;padding:3%;background:#0b1626;color:#e6ecf5;font-size:clamp(9.5px,1.55cqw,13px)}
+.cx .win{background:#13253f;border:1px solid var(--nl);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.cx .win h5{margin:0;padding:6px 10px;font-size:1em;border-bottom:1px solid var(--nl);color:var(--nm);font-weight:600}
+.cx .win h5 em{font-style:normal;color:var(--org2)}
+.cx pre{margin:0;padding:8px 10px;font:1em/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#cfd8e6}
+.cx .k{color:#c792ea}.cx .s{color:#c3e88d}.cx .c{color:#7f8ea3;font-style:italic}
+.cx .bug{background:rgba(255,95,95,.0);border-radius:3px;transition:background .4s}
+.cx .bug.hot{background:rgba(255,95,95,.28);outline:1px solid #ff6b6b}
+.cx .del{background:rgba(255,95,95,.16);color:#ffb4b4;text-decoration:line-through}
+.cx .add{background:rgba(80,200,120,.16);color:#b9f3c9}.cx .blk{display:block;padding:2px 0}
+.cx .hide{display:none}
+.cx .side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.cx .mode{display:flex;gap:4px;padding:6px 8px 0}
+.cx .mode span{padding:2px 8px;border-radius:99px;border:1px solid var(--nl);color:var(--nm)}
+.cx .mode span.on{background:var(--org);border-color:var(--org);color:#fff}
+.cx .ans{padding:6px 10px 10px;line-height:1.55;min-height:6.4em}
+.cx .ans b{color:var(--org2)}
+.cx .q{padding:8px 10px 0;color:#fff;font-weight:600}
+.cx .tbar{height:6px;border-radius:99px;background:#0b1626;margin:6px 10px 0;overflow:hidden}
+.cx .tbar i{display:block;height:100%;width:0;background:#2da44e;transition:width 1.4s ease}
+.cx .tres{padding:4px 10px 8px;color:var(--nm)}
+.cx .tres.ok{color:#7ee2a0}
+@media(max-width:600px){.xinfo{grid-template-columns:1fr}.xgo{grid-column:1/-1;grid-row:auto;flex-direction:row;max-width:none}.xgo img{width:96px}.cmsg{grid-template-columns:1fr}.cx{grid-template-columns:1fr;grid-template-rows:auto auto}.cx .side .win:last-child{display:none}}
+footer{max-width:680px;margin:0 auto;padding:30px 20px 60px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+.grow{transform-origin:bottom;transform:scaleY(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.rv.in .grow{transform:scaleY(1)}
+@media(max-width:940px){.fig,.hero-demo{margin-left:-8px;margin-right:-8px}.fig{padding:20px}.eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding-top:68px}.ba,.vs{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}.flowg .arrow{animation:none}.steps li{grid-template-columns:1fr;gap:4px}.ly{grid-template-columns:1fr;gap:8px}.flowg{grid-template-columns:1fr}.sp>div{grid-template-columns:1fr;gap:4px}.sp .h{display:none}.chart{height:280px}.eras{grid-template-columns:1fr}.fig{padding:14px}.cur{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.grow{transform:none}.js .rv mark{background-size:100% .55em}.js .sp .fix{clip-path:none}}
+
+/* Phần riêng của báo cáo đánh giá */
+.wide{margin:20px -110px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);vertical-align:bottom}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc{margin:26px 0}
+.sc td.v{width:38%}.sc td.num,.sc th.num{text-align:right;width:4.5em;font-variant-numeric:tabular-nums;font-weight:600}
+.sc .grp td{font-weight:700;padding-top:22px}
+.sc .tk td{font-weight:600;border-bottom:0;padding-bottom:4px;padding-top:16px}
+.sc .im td{border-bottom:0;padding-top:3px;padding-bottom:3px;color:var(--mute);font-size:14.5px}.sc .im td:first-child{padding-left:26px}
+.sc .im:last-child td{padding-bottom:14px;border-bottom:1px solid var(--line)}.sc .av td{font-weight:700}
+.nopt .im td.num::after{top:4px!important}
+.sc .tot td{font-weight:700;border-bottom:0;font-size:16px;padding-top:16px}
+.sc .tot td.num{color:var(--ink);font-family:var(--serif);font-size:24px}
+.mt{display:block;height:8px;margin-top:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.mt i{display:block;height:100%;border-radius:4px;background:var(--org)}
+.chg{list-style:none;margin:22px 0 0;padding:0}
+.chg li{padding:16px 0;border-top:1px dashed var(--line)}
+.chg h4{margin:0 0 4px;font-size:17px}.chg p{margin:0;font-size:15.5px}
+.inv{margin:14px -110px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.inv summary{cursor:pointer;padding:13px 16px;font-weight:600;display:flex;gap:12px;align-items:baseline;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.inv summary span{margin-left:auto;font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap}
+.inv summary::before{content:"+";color:var(--org);font-weight:700;width:.8em}
+.inv[open] summary::before{content:"−"}
+.inv .jb{width:22%;font-weight:600}.inv .pr{width:20%;color:var(--mute)}
+.inv tr:last-child td{border-bottom:0}
+.sc input{font:600 15px "Be Vietnam Pro",sans-serif;width:3.6em;text-align:right;color:var(--ink);background:color-mix(in srgb,var(--org) 8%,transparent);border:1px solid transparent;border-radius:6px;padding:3px 8px;opacity:1}
+.sc input:hover{border-color:var(--org)}.sc input:focus{outline:2px solid var(--org)}.sc input[aria-invalid=true]{outline:2px solid #c0392b}
+.sc td.num .pt:not(input){padding-right:9px}
+.nopt .pt,.nopt .ps{visibility:hidden}.nopt td.num{position:relative}.nopt td.num::after{content:"•••";position:absolute;right:18px;top:12px;color:var(--mute);font:600 14px "Be Vietnam Pro",sans-serif}
+[hidden]{display:none!important}
+.btn{font:600 14px "Be Vietnam Pro",sans-serif;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn.o{border-color:var(--org)}
+[contenteditable]{outline:0;border-radius:6px;background:color-mix(in srgb,var(--org) 7%,transparent);padding:4px 8px;min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+[contenteditable]:focus{box-shadow:0 0 0 2px var(--org)}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--mute)}
+.fw{list-style:none;margin:24px -110px 0;padding:0}
+.fw>li{display:grid;grid-template-columns:13em minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}
+.fw h4{margin:0;font:700 18px/1.3 var(--serif)}
+.fw small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.lv{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--org) 18%,transparent)}
+.fw b{display:block;font-size:13px;color:var(--mute);font-weight:600}.fw p{margin:0}
+.nt{margin:22px 0 0}.nt h4{margin:20px 0 6px;font-size:16px}
+.nt [contenteditable]{min-height:6.4em;padding:12px 14px;font-size:15.5px;border:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}.acts span{font-size:13.5px;color:var(--mute)}
+main{padding-bottom:90px}
+@media(max-width:940px){.wide,.inv,.fw{margin-left:0;margin-right:0}}
+@media(max-width:640px){.fw>li{grid-template-columns:1fr;gap:12px}.wide table{min-width:680px}.inv{overflow-x:auto}.inv table{min-width:600px}.sc td.v{width:26%}}
+@media print{.toc-btn,.toc,.progress,.btn,.acts{display:none!important}.js .rv{opacity:1!important;transform:none!important}.wide,.inv,.fw{margin-left:0;margin-right:0}[contenteditable]:empty::before{content:""}.inv tr,.fw>li,.chg li{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<button class="toc-btn" id="tocBtn" aria-expanded="false" aria-controls="toc">☰ Mục lục</button>
+<nav class="toc" id="toc" aria-label="Mục lục"></nav>
+<main>
+
+<section id="mo-dau" data-t="Tổng quan">
+<div class="tip">Nguyễn Lê Nhật Vi · Chuyên viên đào tạo</div>
+<h1>Báo cáo đánh giá cuối năm 2026</h1>
+<div class="rv">
+<p class="lede">Năm 2026, tôi phụ trách giảng dạy Sản phẩm cơ bản (SPCB) và Kế toán 01, vận hành các khóa tự học, cập nhật học liệu cho các ngành hàng.</p>
+<p>Hai thay đổi lớn nhất trong cách tôi làm việc: lớp học <mark>chuyển từ nghe sang làm</mark>, và những việc lặp lại hằng tuần được <mark>AI hỗ trợ</mark> thay vì làm tay.</p>
+</div>
+</section>
+
+<section id="diem" data-t="Điểm tự đánh giá">
+<div class="rv">
+<div class="tip">Phần 1</div>
+<h2>Điểm tự đánh giá</h2>
+<p class="lede">Thang điểm từ 0 đến 5. Chấm từng đầu việc, điểm hạng mục là trung bình các đầu việc bên trong.</p>
+<div class="acts"><button class="btn o" id="hd" type="button">Ẩn điểm</button><button class="btn" id="rs" type="button" hidden>Về điểm ban đầu</button><span id="sm" role="status"></span></div>
+<table class="sc" id="sc"></table>
+<p>Nhóm 1, xây dựng định hướng chiến lược L&amp;D, có trọng số 0 với vị trí chuyên viên đào tạo nên không tính vào điểm trung bình.</p>
+</div>
+</section>
+
+<section id="thay-doi" data-t="Cải thiện trong năm">
+<div class="rv">
+<div class="tip">Phần 2</div>
+<h2>Cải thiện trong năm</h2>
+<ol class="chg">
+<li><h4>Học viên được thao tác ngay trong buổi học</h4><p>Kế toán 01 trước đây chủ yếu là lý thuyết. Từ tháng 7, học viên tự thiết lập hồ sơ khai thuế và phát hành hóa đơn điện tử ngay trong buổi online. SPCB cũng có bài thực hành riêng theo Retail, FNB và Booking.</p></li>
+<li><h4>Nội dung bám sát công việc của Sales</h4><p>Luồng demo 6 bước được đưa vào buổi 1 của SPCB. Bài tập rút gọn còn phần thao tác, bỏ câu hỏi lý thuyết.</p></li>
+<li><h4>Đề thi đổi hằng tháng</h4><p>Từ tháng 9, đề trắc nghiệm các khóa sản phẩm được thay mỗi tháng để học viên phải hiểu bài, không học thuộc đáp án.</p></li>
+<li><h4>Nhóm Tái ký có lộ trình riêng</h4><p>Nhân sự Tái ký học theo ngành Retail hoặc FNB trong tuần đầu, có thêm phần review tình huống sau mỗi buổi.</p></li>
+<li><h4>Theo dõi khóa tự học nhẹ hơn</h4><p>Sau khi chuyển sang Noova, học viên tự xem được tiến độ. Việc nhắc thi giảm hẳn, dữ liệu báo cáo dễ lấy hơn.</p></li>
+</ol>
+</div>
+</section>
+
+<section id="kiem-ke" data-t="Kiểm kê công việc">
+<div class="rv">
+<div class="tip">Phần 3</div>
+<h2>Kiểm kê công việc</h2>
+<p class="lede">Từng hạng mục trong bảng đánh giá: đang làm gì, cho chương trình nào, làm như thế nào.</p>
+<p><button class="btn" id="tg" type="button">Thu gọn tất cả</button></p>
+</div>
+<div id="inv"></div>
+</section>
+
+<section id="ai" data-t="AI trong công việc">
+<div class="rv">
+<div class="tip">Phần 4</div>
+<h2>AI trong công việc của tôi</h2>
+<p class="lede">Tôi không có nền tảng lập trình. Tôi bắt đầu dùng AI để làm công cụ vì có những việc tuần nào cũng lặp lại.</p>
+<h3>Vì sao tôi tự làm công cụ</h3>
+<p>Mỗi khóa học có hàng loạt tin nhắn, email, bảng điểm và mốc nhắc hạn. Việc không khó, nhưng nhiều và dễ sót. Tôi làm công cụ để <mark>bớt thao tác tay và dành thời gian cho lớp học</mark>.</p>
+</div>
+<div class="wide rv"><table>
+<thead><tr><th style="width:17%">Công cụ</th><th style="width:27%">Lý do làm</th><th style="width:28%">Khi làm thủ công</th><th>Khi có công cụ</th></tr></thead>
+<tbody>
+<tr><td><b>Cẩm nang cá nhân</b></td><td>Tự quản lý các lớp mình phụ trách, không sót bước.</td><td>Sửa từng mẫu tin, email theo khóa. Lọc điểm từ file LMS rồi tổng hợp báo cáo.</td><td>Mẫu tin tự điền thông tin khóa. Dán file điểm là ra danh sách đạt và thi lại. Số liệu đóng khóa tự điền.</td></tr>
+<tr><td><b>Bài thực hành SPCB, Kế toán 01</b></td><td>Học viên cần làm thử, giảng viên cần biết ai đang vướng.</td><td>Học viên gửi ảnh rời rạc, khó biết cả lớp làm đến đâu.</td><td>Học viên nộp bài ở một nơi. Tôi xem tiến độ, nhận xét và xuất báo cáo cho từng bạn.</td></tr>
+<tr><td><b>Game demo tình huống</b></td><td>Buổi demo cần nhiều bạn tham gia hơn.</td><td>Gọi tên và nghĩ tình huống tại chỗ.</td><td>Quay ngẫu nhiên học viên và thẻ tình huống, có tính giờ demo.</td></tr>
+<tr><td><b>Theo dõi tính năng mới</b></td><td>Tự cập nhật kiến thức để bài giảng không bị cũ.</td><td>Mở từng bài trên Cổng học tập để dò thay đổi.</td><td>Mỗi ngày làm việc có danh sách bài mới, bài đổi video. Hằng tuần biết khóa nào còn thiếu học liệu.</td></tr>
+</tbody></table></div>
+<div class="rv">
+<p><b>Đang thử nghiệm:</b> dùng AI biên soạn tài liệu hướng dẫn sử dụng, bài đầu tiên là Sổ nhật ký chung của Kivia. <b>Sắp tới:</b> bộ dữ liệu mẫu theo ngành và công cụ tạo file import, chưa đưa vào sử dụng.</p>
+
+<h3>Cách làm việc với AI thay đổi trong năm</h3>
+<ol class="steps">
+<li><time>Tháng 3<small>đến tháng 10</small></time><div><h4>Hỏi, chép, dán</h4><p>Tôi mô tả ý tưởng trên Google AI Studio, nhận code rồi tự dán và mở thử. Sau đó học thêm Apps Script để lưu dữ liệu vào Google Sheets.</p><p><b>Vướng:</b> AI sửa chỗ này thì mất chỗ khác, tự đổi cả câu chữ tiếng Việt.</p></div></li>
+<li><time>Giữa năm<small>khi công cụ lớn dần</small></time><div><h4>Đặt luật trước khi giao việc</h4><p>Tôi viết bộ prompt khung: AI đóng vai trò gì, không được đổi gì, phải đưa phương án và chờ tôi đồng ý rồi mới làm.</p><p><b>Vướng:</b> kết quả ổn hơn, nhưng tôi vẫn phải chép tay và nhắc lại luật ở mỗi cuộc chat.</p></div></li>
+<li><time>Tháng 10<small>Antigravity</small></time><div><h4>AI làm thẳng trên thư mục</h4><p>AI tự đọc các file liên quan, sửa nhiều chỗ cùng lúc và ghi lại đã đổi gì. Tôi hết phải chép dán.</p><p><b>Vướng:</b> AI sửa nhanh hơn tốc độ tôi kiểm tra.</p></div></li>
+<li><time>Tháng 11<small>Claude</small></time><div><h4>Có kiểm tra, có duyệt</h4><p>Mỗi thay đổi đi theo một trình tự: thống nhất phương án, sửa, chạy kiểm thử, xem trước, tôi duyệt rồi mới dùng.</p></div></li>
+<li><time>Tháng 12<small>đang thử</small></time><div><h4>Giao việc lặp lại cho trợ lý AI</h4><p>AI quét tính năng mới, cảnh báo học viên cần chú ý và thử gửi mail cho học viên mới. Tôi đang theo dõi mức tiêu hao trước khi mở rộng.</p></div></li>
+</ol>
+
+<h3>Những gì tôi học được</h3>
+<ol class="chg">
+<li><h4>Nói rõ việc quan trọng hơn chọn công cụ nào</h4><p>AI làm đúng khi tôi nêu được mục đích, giới hạn và kết quả mong muốn. Mô tả mơ hồ thì công cụ nào cũng cho kết quả mơ hồ.</p></li>
+<li><h4>Kết quả trông đúng chưa chắc đã đúng</h4><p>Công cụ của tôi từng tính "Không đạt" thành "Đạt" mà giao diện vẫn bình thường. Từ đó, tôi luôn đối chiếu số liệu với file gốc.</p></li>
+<li><h4>Phải hiểu đủ để kiểm soát</h4><p>Tôi không cần tự viết từng dòng code, nhưng phải biết AI đang sửa phần nào và quay lại được khi sai.</p></li>
+<li><h4>Bắt đầu từ việc nhỏ đang làm hằng ngày</h4><p>Công cụ nào sinh ra từ một việc có thật thì được dùng tiếp. Lần tôi tách hệ thống ra quá nhiều trang, hôm sau tôi phải bỏ.</p></li>
+</ol>
+</div>
+</section>
+
+<section id="khung-ai" data-t="Năng lực AI theo khung tham chiếu">
+<div class="rv">
+<div class="tip">Phần 5</div>
+<h2>Năng lực AI theo khung tham chiếu</h2>
+<p class="lede">Đối chiếu với 5 nội dung nền tảng trong AI Literacy Framework của Bộ Lao động Hoa Kỳ.</p>
+</div>
+<ol class="fw rv">
+<li><div><h4>1. Hiểu nguyên lý AI</h4><small>AI làm được gì, không làm được gì</small><span class="lv">Tự làm độc lập</span></div><div><b>Tôi đang áp dụng</b><p>Biết AI có thể quên yêu cầu, bỏ sót nội dung hoặc trả lời sai rất tự tin. Vì vậy tôi chia việc nhỏ, nhắc rõ giới hạn và không dùng ngay kết quả đầu tiên.</p></div><div><b>Cần rèn thêm</b><p>Hệ thống lại kiến thức nền, vì phần lớn tôi học qua thử và sai.</p></div></li>
+<li><div><h4>2. Khám phá ứng dụng</h4><small>Chọn đúng việc, đúng công cụ</small><span class="lv">Tự tối ưu công việc</span></div><div><b>Tôi đang áp dụng</b><p>Dùng AI cho bài thực hành, game lớp học, chấm điểm, báo cáo và theo dõi tính năng mới. Đã thử qua AI Studio, Gemini, Antigravity và Claude để chọn công cụ hợp với từng việc.</p></div><div><b>Cần rèn thêm</b><p>Đo thời gian tiết kiệm được để biết việc nào đáng giao cho AI.</p></div></li>
+<li><div><h4>3. Điều khiển AI hiệu quả</h4><small>Cho đủ ngữ cảnh, ra yêu cầu rõ</small><span class="lv">Tự tối ưu công việc</span></div><div><b>Tôi đang áp dụng</b><p>Có bộ prompt khung với vai trò, quy tắc và các bước làm. Việc lặp lại như làm báo cáo giảng dạy đã được đóng gói thành quy trình, gọi lại là chạy.</p></div><div><b>Cần rèn thêm</b><p>Viết yêu cầu gọn hơn, để người khác cũng dùng lại được.</p></div></li>
+<li><div><h4>4. Đánh giá kết quả AI</h4><small>Kiểm tra độ đúng, chỉnh lại khi cần</small><span class="lv">Tự làm độc lập</span></div><div><b>Tôi đang áp dụng</b><p>Đối chiếu số liệu với file gốc, chạy kiểm thử sau mỗi lần sửa và xem bản trước khi dùng. Nội dung về thuế và sản phẩm phải đúng với tài liệu chính thức.</p></div><div><b>Cần rèn thêm</b><p>Kiểm tra ngay từ đầu, không đợi công cụ lớn mới rà soát.</p></div></li>
+<li><div><h4>5. Dùng AI có trách nhiệm</h4><small>An toàn, bảo mật, chịu trách nhiệm</small><span class="lv">Tự làm độc lập</span></div><div><b>Tôi đang áp dụng</b><p>Không lưu mật khẩu học viên. Báo cáo được chặn email và mã nhân viên trước khi xuất. AI hỗ trợ, còn tôi là người duyệt và chịu trách nhiệm về kết quả.</p></div><div><b>Cần rèn thêm</b><p>Thống nhất với quản lý loại dữ liệu nào được đưa vào AI.</p></div></li>
+</ol>
+</section>
+
+<section id="ghi-chu" data-t="Ghi chú cho năm 2027">
+<div class="rv">
+<div class="tip">Phần 6</div>
+<h2>Ghi chú cho năm 2027</h2>
+<p class="lede">Phần này để ghi trong buổi trao đổi với quản lý.</p>
+<div class="nt">
+<h4>Định hướng của team</h4><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Định hướng của team" data-k="team" data-ph="Bấm vào đây để ghi"></div>
+<h4>Việc tôi sẽ tập trung</h4><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Việc tôi sẽ tập trung" data-k="focus" data-ph="Bấm vào đây để ghi"></div>
+<h4>Hỗ trợ tôi cần</h4><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Hỗ trợ tôi cần" data-k="help" data-ph="Bấm vào đây để ghi"></div>
+<h4>Góp ý của quản lý</h4><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Góp ý của quản lý" data-k="fb" data-ph="Bấm vào đây để ghi"></div>
+</div>
+<div class="acts"><button class="btn o" id="dl" type="button">Tải bản có ghi chú</button><span id="st" role="status"></span></div>
+</div>
+</section>
+</main>
+<script type="application/json" id="saved">{}</script>
+<script>
+{
+const $=i=>document.getElementById(i),f=(n,d=1)=>(n+1e-9).toFixed(d).replace('.',','),amp=s=>s.replace(/&(?!\w+;)/g,'&amp;');
+const E=(k,ph)=>`<div contenteditable="plaintext-only" role="textbox" aria-label="${ph}" data-k="${k}" data-ph="${ph}"></div>`;
+const INV=[
+["Nhóm 2. Tổ chức, triển khai đào tạo",[
+ ["Phân tích nhu cầu đào tạo","2,5",[
+  ["Tìm hiểu nhu cầu","SPCB, Tái ký, KV1, Kế toán 01","Xác định ai cần học gì theo thời gian vào làm: tân binh học SPCB, tháng thứ hai học KV1 và Kế toán 01. Tái ký được tách khỏi Sales."],
+  ["Khảo sát kiểm chứng","Kế toán 01, SPCB","Gửi form trước buổi Kế toán 01 để hỏi lỗi khách hàng hay gặp. Gửi khảo sát sau khóa cho cả hai chương trình."],
+  ["Phân tích, chọn giải pháp","SPCB, Kế toán 01","Xem bài làm từng buổi và góp ý của học viên, trao đổi với anh Sơn rồi chỉnh giáo trình."]]],
+ ["Thiết kế chương trình đào tạo","2,0",[
+  ["Khai thác chuyên gia","SPCB, Kế toán 01",E("sme","Ghi: đã trao đổi với ai, về nội dung gì")],
+  ["Thiết kế nội dung","SPCB","Buổi 1: tổng quan và demo 6 bước. Buổi 2: học theo ngành Retail, FNB, Booking. Buổi 3: phần cứng, hồ sơ khai thuế, quản lý mẫu in."],
+  ["Thiết kế nội dung","Kế toán 01","Thêm kê khai thuế hộ kinh doanh. Tách phần hóa đơn điện tử thành Thiết lập và Vận hành."],
+  ["Thiết kế hoạt động","SPCB, Tái ký","Chuẩn bị thẻ tình huống demo cho Sales, bộ tình huống riêng cho Tái ký."],
+  ["Thiết kế học liệu","SPCB, Tái ký, Kế toán 01","Làm slide, bài thực hành trên web và đề trắc nghiệm mới mỗi tháng."]]],
+ ["Tổ chức đào tạo","3,0",[
+  ["Chuẩn bị lớp","SPCB","Hằng tuần: nhập danh sách, tạo mã khóa, link Meet 3 buổi, nhóm Zalo."],
+  ["Chuẩn bị lớp","KV1, Kế toán 01","Hằng tháng: lọc danh sách nhân sự đủ điều kiện, kích hoạt tài khoản LMS, đặt hạn thi lần 1 và lần 2."],
+  ["Truyền thông","SPCB, KV1, Kế toán 01","Gửi mail mời học cho học viên, CC quản lý. Nhắn Zalo chào lớp, nhắc giờ học và nhắc trước hạn thi một ngày."],
+  ["Ghi nhận chi phí","",E("cost","Ghi: khoản nào, theo dõi ở đâu")]]],
+ ["Điều phối, giảng dạy","3,0",[
+  ["Giảng dạy","SPCB (Sales mới, Tái ký)","Dạy 3 buổi sáng mỗi khóa, từ thứ 3 đến thứ 5."],
+  ["Giảng dạy","Kế toán 01","Dạy online một buổi mỗi tháng: quy định thuế, khởi tạo hóa đơn điện tử, xử lý lỗi thường gặp."],
+  ["Điều phối hoạt động","SPCB","Gọi học viên lên demo, tính giờ, nhận xét ngay tại lớp."],
+  ["Điều phối hoạt động","Tái ký","Review tình huống sau mỗi buổi học."],
+  ["Chăm sóc học viên","SPCB, Kế toán 01","Gửi kết quả sau từng buổi, nhắc bạn chưa làm bài, trả lời câu hỏi trong nhóm Zalo."]]],
+ ["Đánh giá hiệu quả đào tạo","2,5",[
+  ["Thiết kế bài đánh giá","SPCB, KV1, FNB, Salon, Hotel, Kế toán 01","Quiz theo buổi, đề thi cuối khóa. Ngưỡng đạt là 80%."],
+  ["Thu thập kết quả","SPCB, KV1, Kế toán 01","Xuất kết quả từ LMS, chấm lần 1, hẹn thi lại, chốt điểm lần 2. Gửi mail kết quả cho học viên và quản lý."],
+  ["Phân tích, điều chỉnh","SPCB, Kế toán 01","Tìm phần nhiều bạn làm sai hoặc thấy nặng để sửa bài giảng, bài tập."]]],
+ ["Lập báo cáo đào tạo","2,5",[
+  ["Thu thập chỉ số","Tất cả khóa","Khi đóng khóa: ghi sĩ số, số đạt, điểm sáng, tồn đọng và việc cần làm tiếp."],
+  ["Phân tích dữ liệu","Tất cả khóa","Tổng hợp theo tháng, theo ngành, so trước và sau mỗi lần đổi giáo trình hoặc nền tảng."],
+  ["Trình bày","Báo cáo khóa, báo cáo năm","Gửi báo cáo sau mỗi khóa, làm slide tổng kết cuối năm."]]],
+ ["Thực hành AI","3,5",[
+  ["Tối ưu triển khai đào tạo","SPCB, Tái ký, Kế toán 01","Làm bài thực hành, game demo, mẫu tin nhắn và phần chấm điểm. Chi tiết ở phần 4."]]]]],
+["Nhóm 3. Phát triển tài liệu, vận hành đào tạo",[
+ ["Xây dựng học liệu hướng dẫn","2,9",[
+  ["Cập nhật tài liệu","Retail, FNB, Salon, Hotel, Kế toán","Khi có tính năng hoặc luật thuế mới: sửa bài giảng trên GitHub, cập nhật slide và quiz liên quan."],
+  ["Xây dựng tài liệu","SPCB, Kế toán 01","Soạn đề bài thực hành theo ngành, kịch bản demo và hướng dẫn làm bài."],
+  ["Xây dựng video","",E("video","Ghi: video nào, cho khóa nào, phần mình làm")],
+  ["Đề xuất cải tiến","SPCB","Đề xuất thêm phần test tình huống bán hàng thật vào cuối buổi."]]],
+ ["Quy hoạch, quản lý nội dung học","3,0",[
+  ["Quy hoạch nội dung","Retail, FNB, Salon, Hotel, Kế toán","Sắp bài theo từng khóa trên GitHub và Noova, thống nhất tên bài và đường dẫn."],
+  ["Đánh giá, cập nhật","Retail, FNB, Salon, Hotel, Kế toán","Rà bài thiếu video, bài đã cũ và tính năng mới chưa đưa vào khóa."]]],
+ ["Vận hành nền tảng đào tạo","3,2",[
+  ["Vận hành LMS","KV1, FNB, Salon, Hotel","Mở khóa, cấp tài khoản, theo dõi tiến độ, xuất dữ liệu trên Noova."],
+  ["Xử lý lỗi","Noova","Kiểm tra tài khoản, đề thi, bài học. Ghi lại lỗi và báo bên kỹ thuật."],
+  ["Hỗ trợ team","Khóa của đồng nghiệp trong team","Viết lại tài liệu hướng dẫn để mọi người tự vào làm và thao tác tương tự trên khóa của mình."]]],
+ ["Thực hành AI","3,5",[
+  ["Tối ưu làm tài liệu, vận hành","Retail, FNB, Salon, Hotel, Kế toán","Theo dõi tính năng mới, rà học liệu còn thiếu, hỗ trợ tạo quiz, thử biên soạn hướng dẫn sử dụng."]]]]],
+["Việc đang làm, chưa có trong bảng",[
+ ["Ngoài các tiêu chí trên","",[
+  ["Điều phối tân binh","SPCB","Hằng tuần nhận danh sách nhân sự mới từ HRBP, kiểm tra và xếp lớp."],
+  ["Chuyển đổi LMS","Tất cả khóa","Tháng 10: test Noova, chuyển khóa học, đề thi và khảo sát từ hệ thống Mona sang."],
+  ["Quản lý quà tặng","Các lớp đào tạo","Ghi nhận nhập, xuất sau mỗi đợt trao quà. Đề xuất bổ sung khi sắp hết."]]]]]
+];
+$('inv').innerHTML=INV.map((g,gi)=>`<h3>${g[0]}</h3>`+g[1].map((i,ii)=>`<details class="inv" open><summary>${i[0]}${i[1]?`<span class="ps">Điểm <i data-h="${gi?'q':'p'}${ii}" style="font-style:normal"></i></span>`:''}</summary><table><thead><tr><th>Đầu việc</th><th>Chương trình</th><th>Cách làm</th></tr></thead><tbody>${i[2].map((r,k,a)=>{const n=a.filter(x=>x[0]===r[0]).length,h=k&&a[k-1][0]===r[0]?'':`<td class="jb"${n>1?` rowspan="${n}"`:''}>${r[0]}</td>`;return `<tr>${h}<td class="pr">${r[1]}</td><td>${amp(r[2])}</td></tr>`}).join('')}</tbody></table></details>`).join('')).join('');
+$('tg').onclick=()=>{const d=[...document.querySelectorAll('.inv')],o=d.some(x=>x.open);d.forEach(x=>x.open=!o);$('tg').textContent=o?'Mở tất cả':'Thu gọn tất cả'};
+
+/* Ghi chú: lưu trên máy, hoặc tải ra file mới có sẵn ghi chú */
+const K='danh-gia-2026-ghi-chu',ed=[...document.querySelectorAll('[data-k]')];
+let N={};try{N=JSON.parse($('saved').textContent)}catch(e){}
+try{Object.assign(N,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const say=s=>$('st').textContent=s;
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(N));say('Đã lưu trên máy này.')}catch(x){say('Chưa lưu được trên máy, hãy tải bản có ghi chú.')}};
+ed.forEach(e=>{if(e.contentEditable!=='plaintext-only')e.contentEditable='true';e.textContent=N[e.dataset.k]||'';
+ e.addEventListener('input',()=>{const v=e.innerText.replace(/\n$/,'');if(!v.trim())e.textContent='';N[e.dataset.k]=v.trim()?v:'';keep()})});
+const fv=v=>f(v,Math.abs(v*10-Math.round(v*10))<1e-6?1:2);
+/* Chấm từng item. Điểm task = trung bình các item, điểm nhóm = trung bình các task */
+const SC=[["p","Nhóm 2. Tổ chức, triển khai đào tạo",.7,[
+ ["Phân tích nhu cầu đào tạo",[["Tìm hiểu nhu cầu đào tạo",3],["Thiết kế khảo sát kiểm chứng",2.5],["Phân tích dữ liệu và ra quyết định",2],["Thống nhất giải pháp",2.5]]],
+ ["Thiết kế chương trình đào tạo",[["Khai thác chuyên gia (SME)",1.5],["Phân tích nhiệm vụ học",1.5],["Thiết kế nội dung",2.5],["Thiết kế hoạt động đào tạo",2],["Thiết kế học liệu (slide, job aid)",2.5]]],
+ ["Tổ chức đào tạo",[["Chuẩn bị logistics",3.5],["Truyền thông chương trình",3.5],["Ghi nhận chi phí",2]]],
+ ["Điều phối, giảng dạy",[["Truyền đạt nội dung",3.5],["Điều phối hoạt động",3.5],["Phản hồi, chăm sóc học viên",3.5],["Coaching",1.5]]],
+ ["Đánh giá hiệu quả đào tạo",[["Thiết kế biểu mẫu đánh giá",3],["Thu thập thông tin",2.5],["Phân tích dữ liệu và điều chỉnh",2]]],
+ ["Lập báo cáo đào tạo",[["Thu thập chỉ số",3],["Phân tích dữ liệu",2],["Trình bày báo cáo",2.5]]],
+ ["Thực hành AI",[["Dùng AI tối ưu việc triển khai đào tạo",3.5]]]]],
+["q","Nhóm 3. Phát triển tài liệu, vận hành đào tạo",.3,[
+ ["Xây dựng học liệu hướng dẫn",[["Tiếp nhận, xác định yêu cầu đối tác",3],["Xây dựng tài liệu theo yêu cầu",3],["Cập nhật, chuẩn hóa tài liệu",3.5],["Xây dựng video",2],["Đề xuất cải tiến học liệu",3]]],
+ ["Quy hoạch, quản lý nội dung học",[["Quy hoạch nội dung trên nền tảng",3],["Đánh giá và cập nhật nội dung",3]]],
+ ["Vận hành nền tảng đào tạo",[["Vận hành hệ thống (LMS)",4],["Xử lý phát sinh, lỗi hệ thống",4]]],
+ ["Thực hành AI",[["Dùng AI tối ưu tài liệu và vận hành",3.5]]]]]];
+const GOC={};SC.forEach(g=>g[3].forEach((k,i)=>k[1].forEach((x,n)=>GOC[g[0]+i+'_'+n]=x[1])));
+let P={...GOC,...(N.diemItem||{})};
+const m=x=>x.reduce((s,v)=>s+v,0)/x.length,f2=v=>f(v+1e-9,2);
+const calc=()=>{const a=SC.map(g=>g[3].map((k,i)=>m(k[1].map((_,n)=>P[g[0]+i+'_'+n]))));
+ SC.forEach((g,j)=>{$('av_'+g[0]).textContent=f2(m(a[j]));g[3].forEach((_,i)=>{const id=g[0]+i,v=a[j][i];$('b_'+id).style.width=v/5*100+'%';document.querySelectorAll(`[data-h="${id}"]`).forEach(e=>e.textContent=f2(v))})});
+ $('av_all').textContent=f2(m(a.flat()));$('av_w').textContent=f2(SC.reduce((s,g,j)=>s+m(a[j])*g[2],0));
+ $('rs').hidden=Object.keys(GOC).every(k=>P[k]===GOC[k])};
+$('sc').innerHTML='<thead><tr><th>Hạng mục</th><th></th><th class="num">Điểm</th></tr></thead>'+SC.map(g=>`<tbody><tr class="grp"><td colspan="3">${g[1]}</td></tr></tbody>`+g[3].map((k,i)=>`<tbody><tr class="tk"><td>${k[0]}</td><td class="v"><span class="mt pt" aria-hidden="true"><i id="b_${g[0]+i}"></i></span></td><td class="num"><span class="pt" data-h="${g[0]+i}"></span></td></tr>`+k[1].map((x,n)=>`<tr class="im"><td colspan="2">${x[0]}</td><td class="num"><input class="pt" inputmode="decimal" autocomplete="off" aria-label="Điểm: ${x[0]}" data-s="${g[0]+i}_${n}"></td></tr>`).join('')+'</tbody>').join('')+`<tbody><tr class="av"><td colspan="2">Trung bình nhóm</td><td class="num"><span class="pt" id="av_${g[0]}"></span></td></tr></tbody>`).join('')+'<tbody><tr class="tot"><td colspan="2">Trung bình tổng 11 task</td><td class="num"><span class="pt" id="av_all"></span></td></tr><tr class="tot"><td colspan="2">Điểm tổng theo trọng số (nhóm 2: 70%, nhóm 3: 30%)</td><td class="num"><span class="pt" id="av_w"></span></td></tr></tbody>';
+const ins=[...document.querySelectorAll('[data-s]')];ins.forEach(e=>{e.value=fv(P[e.dataset.s]);
+ const rd=()=>{const t=e.value.trim().replace(',','.');const v=t===''?NaN:+t;return v>=0&&v<=5?Math.round(v*100)/100:null};
+ e.addEventListener('focus',()=>e.select());
+ e.addEventListener('input',()=>{const v=rd();e.setAttribute('aria-invalid',v===null);$('sm').textContent=v===null?'Điểm phải từ 0 đến 5.':'';if(v!==null){P[e.dataset.s]=v;N.diemItem=P;calc();keep()}});
+ e.addEventListener('blur',()=>{e.value=fv(P[e.dataset.s]);e.removeAttribute('aria-invalid');$('sm').textContent=''});
+ e.addEventListener('keydown',x=>{if(x.key==='Enter')e.blur()})});
+$('rs').onclick=()=>{P={...GOC};delete N.diemItem;ins.forEach(e=>e.value=fv(P[e.dataset.s]));calc();keep()};
+const R=document.documentElement,hide=h=>{R.classList.toggle('nopt',h);$('hd').textContent=h?'Hiện điểm':'Ẩn điểm';ins.forEach(e=>e.disabled=h)};
+$('hd').onclick=()=>hide(!R.classList.contains('nopt'));calc();hide(false);
+const page=()=>{const c=R.cloneNode(true);c.classList.remove('nopt');c.querySelector('#saved').textContent=JSON.stringify(N).replace(/</g,'\\u003c');c.querySelector('#toc').className='toc';c.querySelector('#st').textContent='';return '<!DOCTYPE html>\n'+c.outerHTML};
+window.__page=page;
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([page()],{type:'text/html'}));a.download='danh-gia-cuoi-nam-2026-nguyen-le-nhat-vi-co-ghi-chu.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('st').textContent='Đã tải file có ghi chú.'};
+
+const S=[...document.querySelectorAll('main>section')];
+$('toc').innerHTML=S.map((s,i)=>`<a href="#${s.id}"><small>${i?'PHẦN '+i:'MỞ ĐẦU'}</small>${s.dataset.t}</a>`).join('');
+const tog=o=>{$('toc').classList.toggle('open',o);$('tocBtn').setAttribute('aria-expanded',o)};
+$('tocBtn').onclick=()=>tog(!$('toc').classList.contains('open'));
+$('toc').onclick=e=>{if(e.target.closest('a'))tog(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)});
+const sc=()=>{const h=document.documentElement;$('prog').style.transform=`scaleX(${h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)})`};
+addEventListener('scroll',sc,{passive:true});sc();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -40px'});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+}
+</script>
+</body></html>
