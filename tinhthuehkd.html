@@ -238,17 +238,17 @@
             <!-- Table 1 -->
             <div class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-lg">
                 <h3 class="text-2xl font-bold text-slate-800 mb-4">Phương pháp tính thuế theo các nhóm doanh thu</h3>
-                <p class="text-slate-600 max-w-3xl">Căn cứ theo dự thảo mới nhất về Quy định quản lý thuế đối với hộ kinh doanh và <a href="https://thuvienphapluat.vn/hoi-dap-phap-luat/toan-van-cong-van-18491btccst-ve-tiep-thu-giai-trinh-y-kien-tham-tra-y-kien-cua-dai-bieu-ve-du-an-l-138072076.html" target="_blank" class="text-blue-600 hover:underline font-semibold">Công văn 18491/BTC-CST</a>.</p>
+                <p class="text-slate-600 max-w-3xl">Căn cứ theo Nghị định 68/2026/NĐ-CP, được sửa đổi bởi Nghị định 141/2026/NĐ-CP: mốc doanh thu không phải nộp thuế là 1 tỷ đồng/năm, áp dụng từ 01/01/2026.</p>
                 <div class="overflow-x-auto my-6">
                     <table class="w-full text-sm text-left text-slate-600">
                         <thead class="text-xs text-slate-700 uppercase bg-slate-100">
                             <tr>
-                                <th scope="col" class="px-6 py-3 rounded-tl-lg"></th><th scope="col" class="px-6 py-3">Nhóm 1: Doanh thu ≤ 500 triệu/năm</th><th scope="col" class="px-6 py-3">Nhóm 2: Doanh thu > 500 triệu đến 03 tỷ/năm</th><th scope="col" class="px-6 py-3 rounded-tr-lg">Nhóm 3: Doanh thu > 03 tỷ/năm</th>
+                                <th scope="col" class="px-6 py-3 rounded-tl-lg"></th><th scope="col" class="px-6 py-3">Nhóm 1: Doanh thu ≤ 1 tỷ/năm</th><th scope="col" class="px-6 py-3">Nhóm 2: Doanh thu > 1 tỷ đến 03 tỷ/năm</th><th scope="col" class="px-6 py-3 rounded-tr-lg">Nhóm 3: Doanh thu > 03 tỷ/năm</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr class="bg-white border-b"><th scope="row" class="px-6 py-4 font-bold text-slate-800 bg-slate-50">Thuế GTGT</th><td class="px-6 py-4">Không phải nộp</td><td class="px-6 py-4">Tỷ lệ % theo ngành × Doanh thu</td><td class="px-6 py-4">Tỷ lệ % theo ngành × Doanh thu</td></tr>
-                            <tr class="bg-white border-b"><th scope="row" class="px-6 py-4 font-bold text-slate-800 bg-slate-50">Thuế TNCN</th><td class="px-6 py-4">Không phải nộp</td><td class="px-6 py-4"><p class="font-semibold">Cách 1 (có chi phí):</p><p>15% × (Doanh thu - Chi phí hợp lý)</p><p class="font-semibold mt-2">Cách 2 (không có chi phí):</p><p>Tỷ lệ % theo ngành × (Doanh thu - 500M)</p></td><td class="px-6 py-4"><p class="font-semibold">DT > 3 tỷ - 50 tỷ:</p><p>17% × (Doanh thu - Chi phí hợp lý)</p><p class="font-semibold mt-2">DT > 50 tỷ:</p><p>20% × (Doanh thu - Chi phí hợp lý)</p></td></tr>
+                            <tr class="bg-white border-b"><th scope="row" class="px-6 py-4 font-bold text-slate-800 bg-slate-50">Thuế TNCN</th><td class="px-6 py-4">Không phải nộp</td><td class="px-6 py-4"><p class="font-semibold">Cách 1 (có chi phí):</p><p>15% × (Doanh thu - Chi phí hợp lý)</p><p class="font-semibold mt-2">Cách 2 (không có chi phí):</p><p>Tỷ lệ % theo ngành × (Doanh thu - 1 tỷ)</p></td><td class="px-6 py-4"><p class="font-semibold">DT > 3 tỷ - 50 tỷ:</p><p>17% × (Doanh thu - Chi phí hợp lý)</p><p class="font-semibold mt-2">DT > 50 tỷ:</p><p>20% × (Doanh thu - Chi phí hợp lý)</p></td></tr>
                             <tr class="bg-white"><th scope="row" class="px-6 py-4 font-bold text-slate-800 bg-slate-50 rounded-bl-lg">Tổng thuế</th><td class="px-6 py-4">Không phải nộp</td><td class="px-6 py-4">Thuế GTGT + Thuế TNCN</td><td class="px-6 py-4 rounded-br-lg">Thuế GTGT + Thuế TNCN</td></tr>
                         </tbody>
                     </table>
@@ -355,12 +355,15 @@
             checkFormValidity();
         };
 
+        // Mốc không phải nộp thuế và mức giảm trừ TNCN: 1 tỷ đồng/năm (Nghị định 141/2026/NĐ-CP)
+        const NGUONG_MIEN_THUE = 1000000000;
+
         const updateUIBasedOnDoanhThu = () => {
              const doanhthuNam = getDoanhThuNam();
              elements.liveSummary.classList.toggle('hidden', doanhthuNam <= 0);
              elements.liveDoanhThuNam.textContent = formatCurrency(doanhthuNam);
 
-             const showTncnChoice = doanhthuNam > 500000000 && doanhthuNam <= 3000000000;
+             const showTncnChoice = doanhthuNam > NGUONG_MIEN_THUE && doanhthuNam <= 3000000000;
              elements.tncnChoiceGroup.classList.toggle('hidden', !showTncnChoice);
              
              handleTncnChoiceChange();
@@ -420,8 +423,8 @@
             elements.results.nhomNganhNghe.textContent = nhomNganhNghe;
             elements.explanationPanel.classList.add('hidden');
             
-            if (doanhthuNam <= 500000000) {
-                Object.values(elements.results).forEach(el => { if (['gtgt', 'tncn', 'totalNam'].includes(el.id.replace('result-', ''))) el.textContent = 'Không phải nộp';});
+            if (doanhthuNam <= NGUONG_MIEN_THUE) {
+                Object.values(elements.results).forEach(el => { if (['gtgt', 'tncn', 'total-nam'].includes(el.id.replace('result-', ''))) el.textContent = 'Không phải nộp';});
                 elements.results.kekhai.textContent = "1-2 lần/năm"; elements.results.hoadon.textContent = "Không bắt buộc";
                 elements.results.soketoan.textContent = "Sổ chi tiết doanh thu"; elements.results.nganhang.textContent = "Không bắt buộc";
             } else {
@@ -436,13 +439,13 @@
                         thueTNCN = thuNhapTinhThue > 0 ? thuNhapTinhThue * 0.15 : 0;
                         elements.explanationTncn.innerHTML = `<p><span class="font-semibold">Thuế TNCN</span> = (${formatCurrency(doanhthuNam)} - ${formatCurrency(chiphiNam)}) × 15% = <span class="font-bold">${formatCurrency(thueTNCN)}</span></p>`;
                     } else {
-                        const doanhThuTinhThue = doanhthuNam - 500000000;
+                        const doanhThuTinhThue = doanhthuNam - NGUONG_MIEN_THUE;
                         const thueSuat = selectedNganhNghe.tncn / 100;
                         thueTNCN = doanhThuTinhThue > 0 ? doanhThuTinhThue * thueSuat : 0;
-                        elements.explanationTncn.innerHTML = `<p><span class="font-semibold">Thuế TNCN</span> = (${formatCurrency(doanhthuNam)} - 500.000.000) × ${selectedNganhNghe.tncn}% = <span class="font-bold">${formatCurrency(thueTNCN)}</span></p>`;
+                        elements.explanationTncn.innerHTML = `<p><span class="font-semibold">Thuế TNCN</span> = (${formatCurrency(doanhthuNam)} - ${formatCurrency(NGUONG_MIEN_THUE)}) × ${selectedNganhNghe.tncn}% = <span class="font-bold">${formatCurrency(thueTNCN)}</span></p>`;
                     }
                      elements.results.kekhai.textContent = "Theo quý (4 lần/năm)";
-                     elements.results.hoadon.textContent = doanhthuNam > 1000000000 ? "Bắt buộc HĐĐT từ máy tính tiền" : "Không bắt buộc";
+                     elements.results.hoadon.textContent = "Bắt buộc HĐĐT từ máy tính tiền";
                      elements.results.soketoan.textContent = "Sổ chi tiết doanh thu"; elements.results.nganhang.textContent = "Bắt buộc";
                 } else {
                      const thuNhapTinhThue = doanhthuNam - chiphiNam;
